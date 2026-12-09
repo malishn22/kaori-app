@@ -64,12 +64,6 @@ Steam-Cloud-style "pick one" prompt on every reconnect):
 - Derived fields (e.g. `Folder.count`) are never synced — recomputed locally
   from synced children.
 
-**Interaction with the canvas.** The shipped canvas does _not_ use Yjs — it
-stores a plain scene JSON per canvas with a snapshot-based undo, so a synced
-canvas would fork on conflict like `Note.text` rather than merge. If real
-merging is wanted for either, adopting Yjs would be one decision covering both;
-see [canvas.md](canvas.md) for the current model.
-
 **Groundwork, independent of the above:** finish migrating kaori-app off
 hand-mirrored types onto `kaori-core` as the single source of truth (see
 the note at the top of `kaori-core/src/types.ts`); add real `updatedAt` +
@@ -82,34 +76,6 @@ Postgres via pgBackRest/wal-g with WAL archiving for point-in-time recovery.
 Automated weekly restore-drill (restore into a scratch container, sanity
 check, alert on failure) — the untested-backup problem is the main risk to
 close here.
-
-### Canvas on mobile
-
-**Shipped.** See [canvas.md](canvas.md) for how it works on both platforms.
-
-What was predicted here held up: the scene model, reducer, geometry and layout
-all came from `kaori-core` unchanged, so this was a rendering-and-input job.
-kaori-app took the dependency with metro `watchFolders`/`nodeModulesPaths`
-wiring, draws with `react-native-svg`, and stores one AsyncStorage key per
-document. Text measurement uses a character-width table — generated from the
-fonts' own `hmtx` tables by `scripts/gen-font-metrics.mjs` rather than
-hand-estimated, since guessed widths desync hit-testing from the glyphs drawn.
-
-Two predictions were wrong and are worth remembering:
-
-- Pan/zoom is _not_ one Reanimated transform that makes node count irrelevant.
-  Translating the drawn surface exposes its edges, so it needs overdraw and a
-  periodic re-base, and that re-base is a fold between React state and a shared
-  value that can slip a frame. See the known-limitation section in canvas.md.
-- Worklets still can't call `kaori-core`, but the viewport math did not need
-  duplicating: panning accumulates a plain screen-space offset in the worklet
-  and every conversion stays on the JS side.
-
-**Left on mobile:** images (needs `expo-image-picker`).
-
-**Still open on desktop too:** export (PNG/SVG), list-row thumbnails, and
-duplicate. Curved arrows and binding for plain lines were both raised and
-deliberately deferred.
 
 ## Keeping this current
 

@@ -26,7 +26,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP="$(dirname "$SCRIPT_DIR")"
-CORE="$(dirname "$APP")/kaori-core"
 
 # Default to the tunnel; --lan opts back out.
 MODE_ARGS=(--tunnel)
@@ -65,14 +64,6 @@ if [[ -z "$LAN_IP" ]]; then
 else
   info "This Mac's Wi-Fi address: $LAN_IP"
 fi
-
-# ── Build kaori-core ──────────────────────────────────────────────────────────
-# Not optional: kaori-core is a `file:` dependency whose entry point is
-# dist/index.js, and dist/ is gitignored with nothing tracked in it. Without a
-# build there is no dist for Metro to resolve, and the app fails on the import.
-# It also means edits to core actually reach the phone on the next run.
-info "Building kaori-core"
-npm --prefix "$CORE" run build
 
 info "Open Expo Go and scan the QR code below."
 if [[ ${#MODE_ARGS[@]} -eq 0 ]]; then
