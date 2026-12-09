@@ -1,7 +1,10 @@
 # Data Model
 
-All types are defined in [src/types/data.ts](../src/types/data.ts). Data is
-stored locally via AsyncStorage; there is no backend or remote schema.
+The data types are defined in `kaori-core` (the sibling `../kaori-core` package,
+shared with kaori-desktop and the single source of truth) and re-exported by
+[src/types/data.ts](../src/types/data.ts), so the app imports them from
+`@/types`. Data is stored locally via AsyncStorage; there is no backend or
+remote schema.
 
 ## Types
 
@@ -68,17 +71,16 @@ stored locally via AsyncStorage; there is no backend or remote schema.
 
 ### Profile
 
-| Field           | Type     | Notes                          |
-| --------------- | -------- | ------------------------------ |
-| `name`          | `string` | Display name                   |
-| `initial`       | `string` | Avatar initial                 |
-| `defaultFolder` | `string` | Folder id new items default to |
+| Field     | Type     | Notes          |
+| --------- | -------- | -------------- |
+| `name`    | `string` | Display name   |
+| `initial` | `string` | Avatar initial |
 
 ### TimeOfDay
 
 Type alias: `'morning' | 'afternoon' | 'evening' | 'night'`.
 
-`src/types/data.ts` also exports empty seed arrays (`SEED_FOLDERS`,
+`src/types/data.ts` also defines `TimeOfDay` and exports empty seed arrays (`SEED_FOLDERS`,
 `SEED_NOTES`, `SEED_TASKS`, `SEED_ROUTINES`) used on first launch.
 
 ## Storage layer
@@ -125,5 +127,5 @@ falls back to `SEED_ROUTINES` — so it required no reset-migration step or
 version bump, unlike the one-time `@kaori_reset_v2` clear that notes/folders/
 profile went through.
 
-`DEFAULT_PROFILE` and the `KEYS` map are exported from this module for reuse by
-the action creators.
+`KEYS` is exported from this module for reuse by the action creators, and
+`DEFAULT_PROFILE` (defined in `kaori-core`) is re-exported from it.

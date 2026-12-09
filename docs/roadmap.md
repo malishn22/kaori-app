@@ -64,9 +64,8 @@ Steam-Cloud-style "pick one" prompt on every reconnect):
 - Derived fields (e.g. `Folder.count`) are never synced — recomputed locally
   from synced children.
 
-**Groundwork, independent of the above:** finish migrating kaori-app off
-hand-mirrored types onto `kaori-core` as the single source of truth (see
-the note at the top of `kaori-core/src/types.ts`); add real `updatedAt` +
+**Groundwork, independent of the above:** kaori-app now takes its types from
+`kaori-core`, the single source of truth. Still to do: add real `updatedAt` +
 `deletedAt` tombstones to the shared types (today only `createdAt` exists on
 most); stable client-generated UUIDs; a per-install device id.
 
