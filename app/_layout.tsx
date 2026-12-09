@@ -34,9 +34,7 @@ function ThemeVarsRoot({ children }: { children: ReactNode }) {
 
 function RootSettingSheets() {
   const { settings, setSetting } = useTheme();
-  const { folders, profile, updateProfile } = useStore();
   const { openSheet, setOpenSheet } = useSettingSheet();
-  const folderOptions = folders.map((f) => ({ value: f.id, label: f.name }));
 
   return (
     <>
@@ -54,17 +52,6 @@ function RootSettingSheets() {
         options={ACCENT_OPTIONS}
         value={settings.accent}
         onSelect={(v) => setSetting('accent', v)}
-        onClose={() => setOpenSheet(null)}
-      />
-      <SettingSheet
-        visible={openSheet === 'folder'}
-        title="default folder"
-        options={folderOptions}
-        value={profile.defaultFolder}
-        onSelect={(v) => {
-          updateProfile({ defaultFolder: v });
-          setOpenSheet(null);
-        }}
         onClose={() => setOpenSheet(null)}
       />
     </>

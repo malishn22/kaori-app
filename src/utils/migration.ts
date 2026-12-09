@@ -1,4 +1,5 @@
 import type { Note, Folder, Profile, Task, Routine } from '@/types';
+import { DEFAULT_PROFILE } from 'kaori-core';
 import { SEED_NOTES, SEED_FOLDERS, SEED_TASKS, SEED_ROUTINES } from '@/types';
 import { safeGet, safeSet, safeMultiGet, safeMultiSet, safeMultiRemove } from './storage';
 
@@ -13,12 +14,6 @@ const KEYS = {
 export { KEYS };
 
 const RESET_KEY = '@kaori_reset_v2';
-
-const DEFAULT_PROFILE: Profile = {
-  name: 'Mali',
-  initial: 'm',
-  defaultFolder: 'inbox',
-};
 
 export { DEFAULT_PROFILE };
 

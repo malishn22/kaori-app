@@ -76,6 +76,13 @@ fi
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 printf '  %sok%s — SDK %s\n' "$C_GREEN" "$C_RESET" "$ANDROID_HOME"
 
+# --- Step 0: build kaori-core ---
+# kaori-core is a `file:` dependency whose entry point is dist/index.js, and dist/ is
+# gitignored with nothing tracked in it. Without a build there is no dist for Metro to
+# resolve, and the app fails on the first import.
+step 0 "build kaori-core"
+npm --prefix "$REPO_ROOT/../kaori-core" run build
+
 # --- Step 1: prebuild ---
 step 1 "expo prebuild --platform android --clean"
 npx expo prebuild --platform android --clean

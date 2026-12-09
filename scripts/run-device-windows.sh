@@ -155,6 +155,14 @@ if [[ ! -d "$APP/node_modules" || "$APP/package-lock.json" -nt "$APP/node_module
   npm --prefix "$APP" install --silent
 fi
 
+# ── Build kaori-core ──────────────────────────────────────────────────────────
+# kaori-core is a `file:` dependency whose entry point is dist/index.js, and dist/ is
+# gitignored with nothing tracked in it. Without a build there is no dist for Metro to
+# resolve, and the app fails on the first import.
+CORE="$(dirname "$APP")/kaori-core"
+info "Building kaori-core"
+npm --prefix "$CORE" run build
+
 # ── Start Metro and open Kaori in Expo Go on the phone ────────────────────────
 # --localhost advertises the dev server as 127.0.0.1 instead of the LAN IP, so
 # it works purely over the USB cable (no Wi-Fi, no firewall rules needed).

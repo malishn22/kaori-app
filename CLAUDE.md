@@ -4,7 +4,9 @@
 
 ```bash
 npm run device:mac   # Metro + QR for Expo Go. Runs in TUNNEL mode: plain LAN
-                     # does not work on this network. Pass --lan to opt out.
+                     # does not work on this network. Builds kaori-core first,
+                     # which is required — core's entry is dist/ and dist/ is
+                     # gitignored. Pass --lan to opt out.
 npm start            # Start Expo dev server (scan QR with Expo Go)
 npm run ios          # Build & run on iOS simulator
 npm run android      # Build & run on Android emulator/device
@@ -139,6 +141,9 @@ NativeWind v4 (Tailwind for React Native). Theme colors are injected as CSS vari
 - Icons are in `assets/icons/index.tsx`; import named exports like `{ PenIcon, TaskIcon }`
 - Hooks in `src/hooks/` derive filtered/computed data from the store; prefer these over inline `useMemo` in screens
 - Spacing and layout constants in `src/constants/layout.ts` and `src/constants/styles.ts` — use these rather than hardcoded numbers
+- Data types (`Note`, `Task`, `Routine`, `Folder`, `Profile`) come from `kaori-core`, the shared
+  package kaori-desktop also uses (sibling folder `../kaori-core`, `file:` dependency, built to
+  `dist/`). `src/types/data.ts` only re-exports them. After changing core, run `npm run build` there.
 - kaori-app has no test suite
 
 ## Documentation
