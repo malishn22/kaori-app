@@ -18,7 +18,7 @@ else
 fi
 
 step() {
-  printf '\n%s==> Step %s/4: %s%s\n' "${C_BOLD}${C_BLUE}" "$1" "$2" "$C_RESET"
+  printf '\n%s==> Step %s/3: %s%s\n' "${C_BOLD}${C_BLUE}" "$1" "$2" "$C_RESET"
 }
 
 fail() {
@@ -123,37 +123,4 @@ elif [ ${#found[@]} -gt 0 ]; then
   for f in "${found[@]}"; do ls -lh "$f" | awk '{printf "  %s  (%s)\n", $NF, $5}'; done
 else
   printf '  %s(no APK found under %s)%s\n' "$C_DIM" "$APK_DIR" "$C_RESET"
-fi
-
-# --- Step 4: reveal output in Finder/Explorer ---
-step 4 "reveal output"
-REVEAL_TARGET=""
-if [ -f "$APK" ]; then
-  REVEAL_TARGET="$APK"
-elif [ ${#found[@]} -gt 0 ]; then
-  REVEAL_TARGET="${found[0]}"
-fi
-
-if command -v open >/dev/null 2>&1; then
-  # macOS
-  if [ -n "$REVEAL_TARGET" ]; then
-    open -R "$REVEAL_TARGET"
-    printf '  %sok%s — revealed in Finder\n' "$C_GREEN" "$C_RESET"
-  elif open "$APK_DIR" 2>/dev/null; then
-    printf '  %sok%s — opened %s\n' "$C_GREEN" "$C_RESET" "$APK_DIR"
-  else
-    printf '  %s(nothing to reveal)%s\n' "$C_DIM" "$C_RESET"
-  fi
-elif command -v explorer.exe >/dev/null 2>&1; then
-  # Windows (Git Bash / MSYS) — `explorer.exe /select,<path>` wants a Windows-style
-  # path; use `//select,` so Git Bash doesn't mangle the leading slash into a path.
-  if [ -n "$REVEAL_TARGET" ]; then
-    explorer.exe "//select,$(cygpath -w "$REVEAL_TARGET")" || true
-    printf '  %sok%s — revealed in Explorer\n' "$C_GREEN" "$C_RESET"
-  else
-    explorer.exe "$(cygpath -w "$APK_DIR")" || true
-    printf '  %sok%s — opened %s\n' "$C_GREEN" "$C_RESET" "$APK_DIR"
-  fi
-else
-  printf '  %sskip%s — no `open`/`explorer.exe` available\n' "$C_DIM" "$C_RESET"
 fi
