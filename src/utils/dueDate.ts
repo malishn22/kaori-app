@@ -1,4 +1,7 @@
+import { isSameDay } from 'kaori-core';
 import { MS_PER_DAY } from '@/constants';
+
+export { isSameDay };
 
 function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -15,14 +18,6 @@ export function getDateChipOptions(): { label: string; date: Date }[] {
     { label: 'in 3 days', date: in3Days },
     { label: 'next week', date: nextWeek },
   ];
-}
-
-export function isSameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
 }
 
 /** The reminder that goes with a changed due date: same time of day on the new day, or none. */
