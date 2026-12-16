@@ -79,33 +79,35 @@ Routines instead fire a **weekly-repeating** notification per selected weekday
 at their `reminderTime`, using each platform's native recurring trigger so the
 OS reschedules the next occurrence itself.
 
-- Scheduling logic: [src/utils/notifications.ts](../src/utils/notifications.ts)
-  — tasks: `scheduleTaskReminder`, `cancelTaskReminder`, `cancelAllReminders`,
-  `rescheduleAllReminders`; routines: `scheduleRoutineReminders`,
-  `cancelRoutineReminders`, `rescheduleAllRoutineReminders`; shared:
-  `configureNotifications` and `requestPermissions`.
-- iOS uses `expo-notifications`; Android uses notifee with an exact-alarm,
-  high-importance channel.
-- A registry at `@kaori_notif_registry` maps `taskId → { notifId }` so a task
-  reminder can be cancelled when the task is completed, deleted, archived, or
-  rescheduled. Routines use a separate registry at
-  `@kaori_routine_notif_registry` mapping `routineId → notifId[]`, since one
-  routine can have up to 7 scheduled notifications (one per selected weekday).
-- **Expo Go is unsupported** for notifications — every function early-returns
-  when `IS_EXPO_GO` is true. Past or invalid dates are skipped.
-- On startup, and whenever the Settings notifications toggle is turned back
-  on, `StoreProvider`/the settings screen calls `rescheduleAllReminders` for
-  active tasks followed by `rescheduleAllRoutineReminders` for active,
-  non-archived routines — in that order, since `rescheduleAllReminders` wipes
-  _all_ scheduled notifications (tasks and routines alike) before
-  re-scheduling tasks, so routines must be re-derived immediately after.
-  Turning the toggle off cancels everything via `cancelAllReminders`.
+- An action reminds only while it is open, not archived, and its time is ahead. A routine ticked
+  done before its time skips that day's reminder and keeps the others (Android; iOS weekly
+  triggers can't skip a day).
+- Changing an action's due date moves its reminder to the new day at the same time
+  (`moveReminder` in [dueDate.ts](../src/utils/dueDate.ts)); clearing the date removes it. Muting
+  removes the reminder from the action or routine.
+- One effect in `StoreProvider` compares the data before and after every change and calls
+  `syncTaskReminders` / `syncRoutineReminders`
+  ([notifications.ts](../src/utils/notifications.ts)). Screens and actions never schedule
+  anything themselves. At app start, and when reminders are switched on,
+  `rescheduleAllReminders` rebuilds everything; switching them off calls `cancelAllReminders`.
+- All of these run one at a time in a queue, so a cancel can't be overtaken by an older schedule.
+  Notification ids come from the item's id (`task-<id>`, `routine-<id>-<weekday>`), so nothing
+  needs to be remembered to cancel one.
+- iOS uses `expo-notifications`; Android uses notifee with an exact-alarm, high-importance channel.
+- **Expo Go is unsupported**: reminder calls do nothing when `IS_EXPO_GO` is true.
 - Time picker: [ReminderPicker.tsx](../src/components/ui/pickers/ReminderPicker.tsx).
   When a task has no reminder yet, the picker opens on a **1:00 AM** default
   (`DEFAULT_HOUR`/`DEFAULT_MINUTE`) on the due date so the hour wheel starts at the
   top (01) rather than midnight (12); editing an existing reminder opens on its
   saved time. Routines reuse the same picker for `reminderTime`, discarding
   the date component.
+
+## Long lists
+
+Notes, actions, the archive and folder pages use
+[CardList](../src/components/ui/layout/CardList.tsx), which builds only the cards near the screen.
+[PagedSections](../src/components/ui/layout/PagedSections.tsx) builds a page once it is next to the
+one showing, and gives pages an exact height; without it a list inside would build every card.
 
 ## Folders
 

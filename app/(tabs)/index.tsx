@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
@@ -7,7 +7,7 @@ import { getTimeOfDay, getDayName } from '@/utils/time';
 import {
   NoteCard,
   FAB,
-  SectionTitle,
+  CardList,
   PageHeader,
   GreetingTitle,
   EmptyState,
@@ -37,66 +37,28 @@ export default function HomeScreen() {
         titleElement={<GreetingTitle timeOfDay={timeOfDay} initial={profile.initial} />}
         underlineWidth={92}
       />
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_BASE_HEIGHT + insets.bottom + 180 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Pinned Notes */}
-        {pinnedNotes.length > 0 && (
-          <View className="pt-7">
-            <View className="px-6 pb-3">
-              <SectionTitle underlineWidth={52}>pinned</SectionTitle>
-            </View>
-
-            <View className="px-[18px] gap-3">
-              {pinnedNotes.map((note, i) => {
-                const folder = folders.find((f) => f.id === note.folder);
-                return (
-                  <SwipeablePinWrapper
-                    key={note.id}
-                    isPinned={note.pinned}
-                    onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
-                  >
-                    <NoteCard
-                      note={note}
-                      folder={folder}
-                      index={i}
-                      onPress={() => router.push(`/note/${note.id}`)}
-                    />
-                  </SwipeablePinWrapper>
-                );
-              })}
-            </View>
-          </View>
+      <CardList
+        sections={[
+          ...(pinnedNotes.length > 0
+            ? [{ title: 'pinned', underlineWidth: 52, data: pinnedNotes }]
+            : []),
+          { title: 'notes', underlineWidth: 72, data: unpinnedNotes },
+        ]}
+        paddingBottom={TAB_BAR_BASE_HEIGHT + insets.bottom + 180}
+        renderCard={(note, index) => (
+          <SwipeablePinWrapper
+            isPinned={note.pinned}
+            onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+          >
+            <NoteCard
+              note={note}
+              folder={folders.find((f) => f.id === note.folder)}
+              index={index}
+              onPress={() => router.push(`/note/${note.id}`)}
+            />
+          </SwipeablePinWrapper>
         )}
-
-        {/* Notes */}
-        <View className="pt-7">
-          <View className="px-6 pb-3">
-            <SectionTitle underlineWidth={72}>notes</SectionTitle>
-          </View>
-
-          <View className="px-[18px] gap-3">
-            {unpinnedNotes.map((note, i) => {
-              const folder = folders.find((f) => f.id === note.folder);
-              return (
-                <SwipeablePinWrapper
-                  key={note.id}
-                  isPinned={note.pinned}
-                  onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
-                >
-                  <NoteCard
-                    note={note}
-                    folder={folder}
-                    index={i}
-                    onPress={() => router.push(`/note/${note.id}`)}
-                  />
-                </SwipeablePinWrapper>
-              );
-            })}
-          </View>
-        </View>
-      </ScrollView>
+      />
 
       <FAB onPress={() => router.push('/note/new')} />
     </View>

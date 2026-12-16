@@ -10,6 +10,7 @@ import {
   RoutineCard,
   FolderCard,
   SectionTitle,
+  CardList,
   PageHeader,
   PagedSections,
 } from '@/components/ui';
@@ -67,85 +68,53 @@ export default function ArchivedScreen() {
 
       <PagedSections>
         {/* Page 1: Notes */}
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 60 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {archivedNotes.length === 0 && (
-            <View className="items-center pt-[60px]">
-              <ThemeText variant="meta" color="ink4">
-                no archived notes
-              </ThemeText>
-            </View>
-          )}
+        {archivedNotes.length === 0 ? (
+          <View className="items-center pt-[68px]">
+            <ThemeText variant="meta" color="ink4">
+              no archived notes
+            </ThemeText>
+          </View>
+        ) : (
+          <CardList
+            sections={[{ title: 'notes', underlineWidth: 38, data: archivedNotes }]}
+            paddingTop={8}
+            paddingBottom={60}
+            renderCard={(note, index) => (
+              <NoteCard
+                note={note}
+                folder={folders.find((f) => f.id === note.folder)}
+                index={index}
+                onPress={() => router.push(`/note/${note.id}`)}
+                onRestore={() => handleUnarchiveNote(note.id)}
+              />
+            )}
+          />
+        )}
 
-          {archivedNotes.length > 0 && (
-            <View>
-              <View className="px-1.5 mb-3">
-                <SectionTitle underlineWidth={38}>notes</SectionTitle>
-              </View>
-
-              <View className="gap-3">
-                {archivedNotes.map((note, i) => {
-                  const folder = note.folder
-                    ? folders.find((f) => f.id === note.folder)
-                    : undefined;
-                  return (
-                    <NoteCard
-                      key={note.id}
-                      note={note}
-                      folder={folder}
-                      index={i}
-                      onPress={() => router.push(`/note/${note.id}`)}
-                      onRestore={() => handleUnarchiveNote(note.id)}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          )}
-        </ScrollView>
-
-        {/* Page 2: Tasks */}
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 60 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {archivedTasks.length === 0 && (
-            <View className="items-center pt-[60px]">
-              <ThemeText variant="meta" color="ink4">
-                no archived actions
-              </ThemeText>
-            </View>
-          )}
-
-          {archivedTasks.length > 0 && (
-            <View>
-              <View className="px-1.5 mb-3">
-                <SectionTitle underlineWidth={54}>actions</SectionTitle>
-              </View>
-
-              <View className="gap-3">
-                {archivedTasks.map((task, i) => {
-                  const folder = task.folder
-                    ? folders.find((f) => f.id === task.folder)
-                    : undefined;
-                  return (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      folder={folder}
-                      index={i}
-                      onToggle={() => toggleTask(task.id)}
-                      onPress={() => router.push(`/task/${task.id}`)}
-                      onRestore={() => handleUnarchiveTask(task.id)}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          )}
-        </ScrollView>
+        {/* Page 2: Actions */}
+        {archivedTasks.length === 0 ? (
+          <View className="items-center pt-[68px]">
+            <ThemeText variant="meta" color="ink4">
+              no archived actions
+            </ThemeText>
+          </View>
+        ) : (
+          <CardList
+            sections={[{ title: 'actions', underlineWidth: 54, data: archivedTasks }]}
+            paddingTop={8}
+            paddingBottom={60}
+            renderCard={(task, index) => (
+              <TaskCard
+                task={task}
+                folder={folders.find((f) => f.id === task.folder)}
+                index={index}
+                onToggle={() => toggleTask(task.id)}
+                onPress={() => router.push(`/task/${task.id}`)}
+                onRestore={() => handleUnarchiveTask(task.id)}
+              />
+            )}
+          />
+        )}
 
         {/* Page 3: Routines */}
         <ScrollView

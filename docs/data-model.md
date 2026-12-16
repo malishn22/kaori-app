@@ -97,16 +97,14 @@ AsyncStorage directly.
 
 ### AsyncStorage keys
 
-| Key                             | Contents                                  | Defined in         |
-| ------------------------------- | ----------------------------------------- | ------------------ |
-| `@kaori_notes`                  | JSON `Note[]`                             | `migration.ts`     |
-| `@kaori_folders`                | JSON `Folder[]`                           | `migration.ts`     |
-| `@kaori_tasks`                  | JSON `Task[]`                             | `migration.ts`     |
-| `@kaori_routines`               | JSON `Routine[]`                          | `migration.ts`     |
-| `@kaori_profile`                | JSON `Profile`                            | `migration.ts`     |
-| `@kaori_reset_v2`               | Migration flag (`'1'` once run)           | `migration.ts`     |
-| `@kaori_notif_registry`         | Map of `taskId → { notifId }` for cancel  | `notifications.ts` |
-| `@kaori_routine_notif_registry` | Map of `routineId → notifId[]` for cancel | `notifications.ts` |
+| Key               | Contents                        | Defined in     |
+| ----------------- | ------------------------------- | -------------- |
+| `@kaori_notes`    | JSON `Note[]`                   | `migration.ts` |
+| `@kaori_folders`  | JSON `Folder[]`                 | `migration.ts` |
+| `@kaori_tasks`    | JSON `Task[]`                   | `migration.ts` |
+| `@kaori_routines` | JSON `Routine[]`                | `migration.ts` |
+| `@kaori_profile`  | JSON `Profile`                  | `migration.ts` |
+| `@kaori_reset_v2` | Migration flag (`'1'` once run) | `migration.ts` |
 
 ## Loading & migration
 
@@ -121,6 +119,7 @@ AsyncStorage directly.
    on any note/task/routine missing it (older records predate the `links`
    field), and **backfills `completions: {}`** on any routine missing it. The
    profile is merged over `DEFAULT_PROFILE` so new profile fields get defaults.
+   An open task whose reminder is on another day than its due date is put back in line (`repairReminder`).
 4. **Folder order backfill** — if any folder lacks `order`, it sorts
    pinned-first (preserving the order users already see) and assigns sequential
    `order` values, then persists.

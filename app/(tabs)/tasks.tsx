@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
@@ -7,7 +7,7 @@ import {
   TaskCard,
   FAB,
   PageHeader,
-  SectionTitle,
+  CardList,
   EmptyState,
   SwipeablePinWrapper,
 } from '@/components/ui';
@@ -29,68 +29,27 @@ export default function TasksScreen() {
     <View className="flex-1 bg-theme-bg">
       <PageHeader settingsButton caption="all actions" title="actions" underlineWidth={80} />
 
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_BASE_HEIGHT + insets.bottom + 180 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Pinned */}
-        {pinnedTasks.length > 0 && (
-          <View className="pt-7">
-            <View className="px-6 pb-3">
-              <SectionTitle underlineWidth={52}>pinned</SectionTitle>
-            </View>
-            <View className="px-[18px] gap-3">
-              {pinnedTasks.map((task, i) => {
-                const folder = folders.find((f) => f.id === task.folder);
-                return (
-                  <SwipeablePinWrapper
-                    key={task.id}
-                    isPinned={task.pinned}
-                    onTogglePin={() => pinTask(task.id, !task.pinned)}
-                  >
-                    <TaskCard
-                      task={task}
-                      folder={folder}
-                      index={i}
-                      onToggle={() => toggleTask(task.id)}
-                      onPress={() => router.push(`/task/${task.id}`)}
-                    />
-                  </SwipeablePinWrapper>
-                );
-              })}
-            </View>
-          </View>
+      <CardList
+        sections={[
+          { title: 'pinned', underlineWidth: 52, data: pinnedTasks },
+          { title: 'actions', underlineWidth: 62, data: unpinnedTasks, tiltOffset: 1 },
+        ].filter((section) => section.data.length > 0)}
+        paddingBottom={TAB_BAR_BASE_HEIGHT + insets.bottom + 180}
+        renderCard={(task, index) => (
+          <SwipeablePinWrapper
+            isPinned={task.pinned}
+            onTogglePin={() => pinTask(task.id, !task.pinned)}
+          >
+            <TaskCard
+              task={task}
+              folder={folders.find((f) => f.id === task.folder)}
+              index={index}
+              onToggle={() => toggleTask(task.id)}
+              onPress={() => router.push(`/task/${task.id}`)}
+            />
+          </SwipeablePinWrapper>
         )}
-
-        {/* Tasks */}
-        {unpinnedTasks.length > 0 && (
-          <View className="pt-7">
-            <View className="px-6 pb-3">
-              <SectionTitle underlineWidth={62}>actions</SectionTitle>
-            </View>
-            <View className="px-[18px] gap-3">
-              {unpinnedTasks.map((task, i) => {
-                const folder = folders.find((f) => f.id === task.folder);
-                return (
-                  <SwipeablePinWrapper
-                    key={task.id}
-                    isPinned={task.pinned}
-                    onTogglePin={() => pinTask(task.id, !task.pinned)}
-                  >
-                    <TaskCard
-                      task={task}
-                      folder={folder}
-                      index={i + 1}
-                      onToggle={() => toggleTask(task.id)}
-                      onPress={() => router.push(`/task/${task.id}`)}
-                    />
-                  </SwipeablePinWrapper>
-                );
-              })}
-            </View>
-          </View>
-        )}
-      </ScrollView>
+      />
 
       <FAB onPress={() => router.push('/task/new')} />
     </View>

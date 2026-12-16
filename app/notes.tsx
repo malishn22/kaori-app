@@ -1,14 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
-import {
-  NoteCard,
-  PageHeader,
-  ThemeText,
-  SectionTitle,
-  SwipeablePinWrapper,
-} from '@/components/ui';
+import { NoteCard, PageHeader, ThemeText, CardList, SwipeablePinWrapper } from '@/components/ui';
 
 export default function NotesScreen() {
   const router = useRouter();
@@ -28,74 +22,35 @@ export default function NotesScreen() {
         underlineWidth={52}
       />
 
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 60 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {notes.length === 0 && (
-          <View className="items-center pt-[60px]">
-            <ThemeText variant="meta" color="ink4">
-              no notes yet
-            </ThemeText>
-          </View>
-        )}
-
-        {/* Pinned */}
-        {pinnedNotes.length > 0 && (
-          <View>
-            <View className="pb-3">
-              <SectionTitle underlineWidth={52}>pinned</SectionTitle>
-            </View>
-            <View className="gap-3">
-              {pinnedNotes.map((note, i) => {
-                const folder = note.folder ? folders.find((f) => f.id === note.folder) : undefined;
-                return (
-                  <SwipeablePinWrapper
-                    key={note.id}
-                    isPinned={note.pinned}
-                    onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
-                  >
-                    <NoteCard
-                      note={note}
-                      folder={folder}
-                      index={i}
-                      onPress={() => router.push(`/note/${note.id}`)}
-                    />
-                  </SwipeablePinWrapper>
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {/* Notes */}
-        {unpinnedNotes.length > 0 && (
-          <View className={pinnedNotes.length > 0 ? 'pt-7' : ''}>
-            <View className="pb-3">
-              <SectionTitle underlineWidth={48}>notes</SectionTitle>
-            </View>
-            <View className="gap-3">
-              {unpinnedNotes.map((note, i) => {
-                const folder = note.folder ? folders.find((f) => f.id === note.folder) : undefined;
-                return (
-                  <SwipeablePinWrapper
-                    key={note.id}
-                    isPinned={note.pinned}
-                    onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
-                  >
-                    <NoteCard
-                      note={note}
-                      folder={folder}
-                      index={i}
-                      onPress={() => router.push(`/note/${note.id}`)}
-                    />
-                  </SwipeablePinWrapper>
-                );
-              })}
-            </View>
-          </View>
-        )}
-      </ScrollView>
+      {notes.length === 0 ? (
+        <View className="items-center pt-[76px]">
+          <ThemeText variant="meta" color="ink4">
+            no notes yet
+          </ThemeText>
+        </View>
+      ) : (
+        <CardList
+          sections={[
+            { title: 'pinned', underlineWidth: 52, data: pinnedNotes },
+            { title: 'notes', underlineWidth: 48, data: unpinnedNotes },
+          ].filter((section) => section.data.length > 0)}
+          paddingTop={16}
+          paddingBottom={60}
+          renderCard={(note, index) => (
+            <SwipeablePinWrapper
+              isPinned={note.pinned}
+              onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+            >
+              <NoteCard
+                note={note}
+                folder={folders.find((f) => f.id === note.folder)}
+                index={index}
+                onPress={() => router.push(`/note/${note.id}`)}
+              />
+            </SwipeablePinWrapper>
+          )}
+        />
+      )}
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, TouchableOpacity, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -18,7 +18,7 @@ import {
   HeaderText,
   ColorDot,
   PageHeader,
-  SectionTitle,
+  CardList,
   MenuRow,
   KindSymbol,
   ColorSwatchPicker,
@@ -223,57 +223,45 @@ export default function FolderDetailScreen() {
       {/* Notes & Tasks pager */}
       <PagedSections>
         {/* Notes page */}
-        <ScrollView
-          contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 180 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="px-6 pb-3">
-            <SectionTitle underlineWidth={48}>notes</SectionTitle>
-          </View>
-          <View className="px-[18px] gap-3">
-            {notes.map((note, ix) => (
-              <SwipeablePinWrapper
-                key={note.id}
-                isPinned={note.pinned}
-                onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
-              >
-                <NoteCard
-                  note={note}
-                  folder={folder}
-                  index={ix + 1}
-                  onPress={() => router.push(`/note/${note.id}`)}
-                />
-              </SwipeablePinWrapper>
-            ))}
-          </View>
-        </ScrollView>
+        <CardList
+          sections={[{ title: 'notes', underlineWidth: 48, data: notes, tiltOffset: 1 }]}
+          paddingTop={8}
+          paddingBottom={insets.bottom + 180}
+          renderCard={(note, index) => (
+            <SwipeablePinWrapper
+              isPinned={note.pinned}
+              onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+            >
+              <NoteCard
+                note={note}
+                folder={folder}
+                index={index}
+                onPress={() => router.push(`/note/${note.id}`)}
+              />
+            </SwipeablePinWrapper>
+          )}
+        />
 
         {/* Tasks page */}
-        <ScrollView
-          contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 180 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="px-6 pb-3">
-            <SectionTitle underlineWidth={58}>actions</SectionTitle>
-          </View>
-          <View className="px-[18px] gap-3">
-            {tasks.map((task, i) => (
-              <SwipeablePinWrapper
-                key={task.id}
-                isPinned={task.pinned}
-                onTogglePin={() => pinTask(task.id, !task.pinned)}
-              >
-                <TaskCard
-                  task={task}
-                  folder={folder}
-                  index={i}
-                  onToggle={() => toggleTask(task.id)}
-                  onPress={() => router.push(`/task/${task.id}`)}
-                />
-              </SwipeablePinWrapper>
-            ))}
-          </View>
-        </ScrollView>
+        <CardList
+          sections={[{ title: 'actions', underlineWidth: 58, data: tasks }]}
+          paddingTop={8}
+          paddingBottom={insets.bottom + 180}
+          renderCard={(task, index) => (
+            <SwipeablePinWrapper
+              isPinned={task.pinned}
+              onTogglePin={() => pinTask(task.id, !task.pinned)}
+            >
+              <TaskCard
+                task={task}
+                folder={folder}
+                index={index}
+                onToggle={() => toggleTask(task.id)}
+                onPress={() => router.push(`/task/${task.id}`)}
+              />
+            </SwipeablePinWrapper>
+          )}
+        />
       </PagedSections>
 
       <FAB
