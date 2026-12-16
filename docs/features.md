@@ -23,6 +23,9 @@ colour that stays the same in every tone and accent:
   and can be changed later from the entry's menu. A folder's + offers all four.
 - Experiences and moods live in the same list as notes and behave like them. Converting one to an
   action drops its kind; converting an action back always gives a note.
+- In lists, swiping a card right pins or unpins it; swiping left shows archive and delete buttons
+  (delete asks for a second press): [SwipeableCard](../src/components/ui/cards/SwipeableCard.tsx).
+  Routines and folders don't swipe.
 
 ## Notes
 
