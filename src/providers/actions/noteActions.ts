@@ -1,4 +1,4 @@
-import type { Note, Folder } from '@/types';
+import type { Note, NoteKind, Folder } from '@/types';
 import { computeDisplayStrings } from '@/utils/time';
 import { safeSet } from '@/utils/storage';
 import { KEYS } from '@/utils/migration';
@@ -7,7 +7,7 @@ import { resolveLinksFor } from './resolveLinksFor';
 type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
 
 export function createNoteActions(setNotes: SetState<Note[]>, setFolders: SetState<Folder[]>) {
-  function addNote(text: string, folderId: string | null) {
+  function addNote(text: string, folderId: string | null, kind: NoteKind = 'note') {
     const createdAt = new Date().toISOString();
     const { time, date } = computeDisplayStrings(createdAt);
     const noteId = Date.now().toString();
@@ -21,6 +21,7 @@ export function createNoteActions(setNotes: SetState<Note[]>, setFolders: SetSta
       tags: [],
       pinned: false,
       links: {},
+      kind,
     };
 
     setNotes((prev) => {
@@ -44,7 +45,7 @@ export function createNoteActions(setNotes: SetState<Note[]>, setFolders: SetSta
 
   function updateNote(
     id: string,
-    patch: Partial<Pick<Note, 'text' | 'folder' | 'pinned' | 'links'>>,
+    patch: Partial<Pick<Note, 'text' | 'folder' | 'pinned' | 'links' | 'kind'>>,
   ) {
     setNotes((prev) => {
       const next = prev.map((n) => (n.id === id ? { ...n, ...patch } : n));

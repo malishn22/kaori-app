@@ -10,20 +10,25 @@ remote schema.
 
 ### Note
 
-| Field       | Type                     | Notes                                  |
-| ----------- | ------------------------ | -------------------------------------- |
-| `id`        | `string`                 | Unique identifier                      |
-| `folder`    | `string \| null`         | Owning folder id, or `null` (orphaned) |
-| `text`      | `string`                 | Note body                              |
-| `time`      | `string`                 | Display time string                    |
-| `date`      | `string`                 | Display date string                    |
-| `createdAt` | `string`                 | ISO timestamp                          |
-| `tags`      | `string[]`               | Tags                                   |
-| `pinned`    | `boolean`                | Pinned to top                          |
-| `links`     | `Record<string, string>` | Resolved link metadata, keyed by URL   |
-| `archived?` | `boolean`                | Present when archived                  |
+A note, an experience or a mood, told apart by `kind`. (An **action** is a `Task`.)
+
+| Field       | Type                               | Notes                                                          |
+| ----------- | ---------------------------------- | -------------------------------------------------------------- |
+| `id`        | `string`                           | Unique identifier                                              |
+| `folder`    | `string \| null`                   | Owning folder id, or `null` (orphaned)                         |
+| `text`      | `string`                           | Note body                                                      |
+| `time`      | `string`                           | Display time string                                            |
+| `date`      | `string`                           | Display date string                                            |
+| `createdAt` | `string`                           | ISO timestamp                                                  |
+| `tags`      | `string[]`                         | Tags                                                           |
+| `pinned`    | `boolean`                          | Pinned to top                                                  |
+| `links`     | `Record<string, string>`           | Resolved link metadata, keyed by URL                           |
+| `archived?` | `boolean`                          | Present when archived                                          |
+| `kind?`     | `'note' \| 'experience' \| 'mood'` | Absent on notes from before kinds existed; read it as `'note'` |
 
 ### Task
+
+Shown to the user as an **action**. The type, routes and storage keys keep the name `Task`.
 
 | Field         | Type                     | Notes                                      |
 | ------------- | ------------------------ | ------------------------------------------ |

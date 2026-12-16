@@ -20,6 +20,7 @@ import {
   PageHeader,
   SectionTitle,
   MenuRow,
+  KindSymbol,
   ColorSwatchPicker,
   CountedInput,
   PagedSections,
@@ -27,7 +28,7 @@ import {
   GrainOverlay,
   SwipeablePinWrapper,
 } from '@/components/ui';
-import { DELETE_COLOR, BUTTON_TEXT_ON_ACCENT } from '@/constants';
+import { DELETE_COLOR, BUTTON_TEXT_ON_ACCENT, NOTE_KINDS } from '@/constants';
 
 export default function FolderDetailScreen() {
   const router = useRouter();
@@ -185,7 +186,7 @@ export default function FolderDetailScreen() {
           <View className="flex-row gap-[18px] mt-3">
             {[
               { val: notes.length, label: 'notes' },
-              { val: openCount, label: 'tasks' },
+              { val: openCount, label: 'actions' },
               { val: notesThisWeek, label: 'this week' },
               { val: pinnedCount, label: 'pinned' },
             ]
@@ -253,7 +254,7 @@ export default function FolderDetailScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="px-6 pb-3">
-            <SectionTitle underlineWidth={42}>tasks</SectionTitle>
+            <SectionTitle underlineWidth={58}>actions</SectionTitle>
           </View>
           <View className="px-[18px] gap-3">
             {tasks.map((task, i) => (
@@ -286,7 +287,7 @@ export default function FolderDetailScreen() {
         }}
       />
 
-      {/* FAB popup — note or task */}
+      {/* FAB popup — which kind of entry to add */}
       <PopupMenu
         visible={fabMenuOpen}
         onClose={() => closeFabMenu()}
@@ -296,12 +297,19 @@ export default function FolderDetailScreen() {
         bottom={insets.bottom + 140}
         right={20}
       >
+        {NOTE_KINDS.map((kind) => (
+          <MenuRow
+            key={kind}
+            icon={<KindSymbol kind={kind} />}
+            label={kind}
+            onPress={() =>
+              closeFabMenu(() => router.push(`/note/new?folderId=${folder.id}&kind=${kind}`))
+            }
+          />
+        ))}
         <MenuRow
-          label="note"
-          onPress={() => closeFabMenu(() => router.push(`/note/new?folderId=${folder.id}`))}
-        />
-        <MenuRow
-          label="task"
+          icon={<KindSymbol kind="action" />}
+          label="action"
           onPress={() => closeFabMenu(() => router.push(`/task/new?folderId=${folder.id}`))}
           borderBottom={false}
         />

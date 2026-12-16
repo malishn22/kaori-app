@@ -4,6 +4,26 @@ What each user-facing feature does and where the code lives. State and actions
 referenced here are owned by `StoreProvider` (see
 [architecture.md](architecture.md)).
 
+## Kinds of entry
+
+Entries come in four kinds, borrowed from the Bullet Journal method. Each has a symbol and a
+colour that stays the same in every tone and accent:
+
+| Kind       | Symbol | Colour     | Stored as                      |
+| ---------- | ------ | ---------- | ------------------------------ |
+| Action     | •      | gold       | `Task`                         |
+| Experience | ○      | sky blue   | `Note`, `kind: 'experience'`   |
+| Note       | –      | sage green | `Note`, `kind: 'note'` or none |
+| Mood       | =      | rose       | `Note`, `kind: 'mood'`         |
+
+- Colours: [kinds.ts](../src/constants/kinds.ts). Symbol (drawn as SVG):
+  [KindSymbol](../src/components/ui/primitives/KindSymbol.tsx), shown on every card by
+  [ContentCard](../src/components/ui/cards/ContentCard.tsx).
+- The kind is picked when writing ([KindSelector](../src/components/ui/pickers/KindSelector.tsx))
+  and can be changed later from the entry's menu. A folder's + offers all four.
+- Experiences and moods live in the same list as notes and behave like them. Converting one to an
+  action drops its kind; converting an action back always gives a note.
+
 ## Notes
 
 Create, edit, pin, archive, and organize notes into folders. Notes support link
@@ -19,9 +39,9 @@ re-resolves links when the text changes.
   [note/[id].tsx](../app/note/[id].tsx).
 - Card: [NoteCard](../src/components/ui/cards/NoteCard.tsx).
 
-## Tasks
+## Actions (tasks in the code)
 
-A task list with due dates, completion, pinning, and archiving. Completing a
+An action list with due dates, completion, pinning, and archiving. Completing a
 task (`toggleTask`) auto-archives it; unarchiving (`archiveTask`) resets `done`.
 Tasks and notes can be converted into one another (`convertTaskToNote`,
 `convertNoteToTask`) — conversion resolves links and detaches the source.

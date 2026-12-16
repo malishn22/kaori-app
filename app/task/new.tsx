@@ -121,7 +121,7 @@ export default function NewTaskScreen() {
             draft={title}
             onDraftChange={setTitle}
             onCheckboxToggle={() => {}}
-            placeholder="task title"
+            placeholder="what needs doing..."
           />
 
           <View className="mt-6">
@@ -211,7 +211,7 @@ export default function NewTaskScreen() {
             activeOpacity={0.85}
           >
             <ThemeText variant="button" color={BUTTON_TEXT_ON_ACCENT}>
-              save task
+              save action
             </ThemeText>
           </TouchableOpacity>
         </View>

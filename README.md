@@ -111,7 +111,7 @@ App identifiers:
 app/                    # Screens (Expo Router file-based routing)
   (tabs)/               # Tab screens: today, tasks, routines, projects
   note/                 # Note create & edit screens
-  task/                 # Task create & edit screens
+  task/                 # Action create & edit screens
   routine/              # Routine create & edit screens
   folder/               # Folder create & edit screens
   archived.tsx          # Archived items
@@ -134,15 +134,15 @@ assets/
 
 ## Features
 
-- **Notes** — Create, edit, pin, archive, and organize notes into folders
-- **Tasks** — Task list with due dates, reminders, pin, and archive
+- **Notes, experiences, moods** — Create, edit, pin, archive, and organize into folders
+- **Actions** — To-do list with due dates, reminders, pin, and archive
 - **Routines** — Recurring weekday reminders with daily "done today" tracking
-- **Folders** — Color-coded folders for organizing notes, tasks, and routines
+- **Folders** — Color-coded folders for organizing notes, actions, and routines
 - **Theming** — Multiple tone and accent color combinations (dark UI)
-- **Notifications** — Per-task and per-routine reminder scheduling via Expo
+- **Notifications** — Per-action and per-routine reminder scheduling via Expo
   Notifications and notifee
 - **Drag to reorder** — Reorder folders with drag-and-drop
-- **Swipe to pin** — Swipe note/task cards to toggle pin status
+- **Swipe to pin** — Swipe cards to toggle pin status
 - **Offline-first** — All data stored locally via AsyncStorage; no account or network required
 
 ## Data & Privacy

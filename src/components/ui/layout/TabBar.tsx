@@ -19,7 +19,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const tabBarHeight = TAB_BAR_BASE_HEIGHT + tabBarPaddingBottom;
   const tabs = [
     { key: 'index', label: 'today', Icon: CircleIcon },
-    { key: 'tasks', label: 'tasks', Icon: TaskIcon },
+    { key: 'tasks', label: 'actions', Icon: TaskIcon },
     { key: 'routines', label: 'routines', Icon: RoutineIcon },
     { key: 'projects', label: 'projects', Icon: FolderIcon },
   ];

@@ -114,7 +114,7 @@ export default function ArchivedScreen() {
           {archivedTasks.length === 0 && (
             <View className="items-center pt-[60px]">
               <ThemeText variant="meta" color="ink4">
-                no archived tasks
+                no archived actions
               </ThemeText>
             </View>
           )}
@@ -122,7 +122,7 @@ export default function ArchivedScreen() {
           {archivedTasks.length > 0 && (
             <View>
               <View className="px-1.5 mb-3">
-                <SectionTitle underlineWidth={38}>tasks</SectionTitle>
+                <SectionTitle underlineWidth={54}>actions</SectionTitle>
               </View>
 
               <View className="gap-3">

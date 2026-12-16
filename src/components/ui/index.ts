@@ -6,6 +6,7 @@ export { HeaderText } from './primitives/HeaderText';
 export { SectionTitle } from './primitives/SectionTitle';
 export { ColorDot } from './primitives/ColorDot';
 export { Chip } from './primitives/Chip';
+export { KindSymbol } from './primitives/KindSymbol';
 export { Underline } from './primitives/Underline';
 export { GrainOverlay } from './primitives/GrainOverlay';
 export { FormattedText } from './primitives/FormattedText';
@@ -48,6 +49,7 @@ export { SwipeablePinWrapper } from './cards/SwipeablePinWrapper';
 export { CalendarPicker } from './pickers/CalendarPicker';
 export { ReminderPicker } from './pickers/ReminderPicker';
 export { FolderChipSelector } from './pickers/FolderChipSelector';
+export { KindSelector } from './pickers/KindSelector';
 export { WeekdaySelector } from './pickers/WeekdaySelector';
 
 // sheets

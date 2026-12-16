@@ -6,6 +6,7 @@ import { GrainOverlay } from '../primitives/GrainOverlay';
 import { ThemeText } from '../primitives/ThemeText';
 import { FormattedText } from '../primitives/FormattedText';
 import { ColorDot } from '../primitives/ColorDot';
+import { KindSymbol } from '../primitives/KindSymbol';
 import { RestoreChip } from '../primitives/RestoreChip';
 import { BookmarkIcon, CheckIcon } from '@/assets/icons';
 import { SHADOW_CARD, CARD_TILTS, DELETE_COLOR, ARCHIVED_OPACITY } from '@/constants';
@@ -67,6 +68,9 @@ export function ContentCard(props: ContentCardProps) {
         >
           <GrainOverlay />
           <View className="flex-row items-center gap-2">
+            <View className="h-[22px] justify-center self-start">
+              <KindSymbol kind={note.kind ?? 'note'} />
+            </View>
             <View className="min-w-0 flex-1">
               <FormattedText
                 text={note.text}
@@ -124,6 +128,9 @@ export function ContentCard(props: ContentCardProps) {
       >
         <GrainOverlay />
         <View className="flex-row items-center gap-2">
+          <View className="h-[22px] justify-center self-start">
+            <KindSymbol kind="action" />
+          </View>
           <View className="min-w-0 flex-1">
             <FormattedText
               text={task.title}

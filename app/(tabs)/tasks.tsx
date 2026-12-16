@@ -27,7 +27,7 @@ export default function TasksScreen() {
 
   return (
     <View className="flex-1 bg-theme-bg">
-      <PageHeader settingsButton caption="all tasks" title="tasks" underlineWidth={62} />
+      <PageHeader settingsButton caption="all actions" title="actions" underlineWidth={80} />
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_BASE_HEIGHT + insets.bottom + 180 }}
@@ -66,7 +66,7 @@ export default function TasksScreen() {
         {unpinnedTasks.length > 0 && (
           <View className="pt-7">
             <View className="px-6 pb-3">
-              <SectionTitle underlineWidth={48}>tasks</SectionTitle>
+              <SectionTitle underlineWidth={62}>actions</SectionTitle>
             </View>
             <View className="px-[18px] gap-3">
               {unpinnedTasks.map((task, i) => {

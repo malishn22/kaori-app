@@ -144,6 +144,9 @@ NativeWind v4 (Tailwind for React Native). Theme colors are injected as CSS vari
 - Data types (`Note`, `Task`, `Routine`, `Folder`, `Profile`) come from `kaori-core`, the shared
   package kaori-desktop also uses (sibling folder `../kaori-core`, `file:` dependency, built to
   `dist/`). `src/types/data.ts` only re-exports them. After changing core, run `npm run build` there.
+- A `Task` is called an **action** everywhere the user can see it; code, routes and storage keys keep
+  `task`. Experiences and moods are `Note`s with a `kind` (absent = note); their colours and the
+  kind list are in `src/constants/kinds.ts`
 - kaori-app has no test suite
 
 ## Documentation

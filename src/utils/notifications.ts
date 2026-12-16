@@ -49,7 +49,7 @@ async function ensureAndroidChannel(): Promise<void> {
   const { AndroidImportance } = Notifee();
   await notifee.createChannel({
     id: ANDROID_CHANNEL_ID,
-    name: 'Task Reminders',
+    name: 'Action Reminders',
     importance: AndroidImportance.HIGH,
     sound: 'default',
   });
@@ -94,7 +94,7 @@ async function scheduleOne(task: Task, triggerDate: Date): Promise<string> {
     return notifee.createTriggerNotification(
       {
         id: `task-${task.id}`,
-        title: 'Task Reminder',
+        title: 'Action Reminder',
         body: task.title,
         data: { taskId: task.id },
         android: {
@@ -113,7 +113,7 @@ async function scheduleOne(task: Task, triggerDate: Date): Promise<string> {
 
   return N().scheduleNotificationAsync({
     content: {
-      title: 'Task Reminder',
+      title: 'Action Reminder',
       body: task.title,
       data: { taskId: task.id },
       sound: 'default',

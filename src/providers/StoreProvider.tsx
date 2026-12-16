@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import type { Note, Folder, Profile, Task, Routine } from '@/types';
+import type { Note, NoteKind, Folder, Profile, Task, Routine } from '@/types';
 import { SEED_NOTES, SEED_FOLDERS, SEED_TASKS, SEED_ROUTINES } from '@/types';
 import { loadInitialData, DEFAULT_PROFILE, KEYS } from '@/utils/migration';
 import { safeSet } from '@/utils/storage';
@@ -30,11 +30,11 @@ type StoreContextValue = {
   tasks: Task[];
   routines: Routine[];
   dataLoaded: boolean;
-  addNote: (text: string, folderId: string | null) => void;
+  addNote: (text: string, folderId: string | null, kind?: NoteKind) => void;
   addFolder: (name: string, color: string, note: string) => void;
   updateNote: (
     id: string,
-    patch: Partial<Pick<Note, 'text' | 'folder' | 'pinned' | 'links'>>,
+    patch: Partial<Pick<Note, 'text' | 'folder' | 'pinned' | 'links' | 'kind'>>,
   ) => void;
   updateNoteLink: (noteId: string, url: string, label: string) => void;
   deleteNote: (id: string) => void;

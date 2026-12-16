@@ -21,12 +21,15 @@ import {
   MenuRow,
   PopupMenu,
   FolderChipSelector,
+  KindSelector,
+  KindSymbol,
   EditorScreen,
   TextContent,
   type TextContentHandle,
 } from '@/components/ui';
 import { toEditableText, fromEditableText } from '@/utils/links';
-import { BUTTON_TEXT_ON_ACCENT, DELETE_COLOR } from '@/constants';
+import { BUTTON_TEXT_ON_ACCENT, DELETE_COLOR, KIND_COLORS } from '@/constants';
+import type { NoteKind } from '@/types';
 
 export default function NoteDetailScreen() {
   const router = useRouter();
@@ -74,6 +77,7 @@ export default function NoteDetailScreen() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [movingFolder, setMovingFolder] = useState(false);
+  const [changingKind, setChangingKind] = useState(false);
 
   const {
     anim: menuAnim,
@@ -84,11 +88,14 @@ export default function NoteDetailScreen() {
 
   if (!note) return null;
 
+  const kind = note.kind ?? 'note';
+
   const wordCount = (editing ? draft : note.text).trim().split(/\s+/).filter(Boolean).length;
 
   function openMenu() {
     confirmDelete.reset();
     setMovingFolder(false);
+    setChangingKind(false);
     setMenuOpen(true);
     openPopup();
   }
@@ -122,6 +129,12 @@ export default function NoteDetailScreen() {
 
   async function handleMoveFolder(folderId: string | null) {
     await updateNote(note!.id, { folder: folderId });
+    impact();
+    closeMenu();
+  }
+
+  async function handleChangeKind(next: NoteKind) {
+    await updateNote(note!.id, { kind: next });
     impact();
     closeMenu();
   }
@@ -177,6 +190,13 @@ export default function NoteDetailScreen() {
               </Chip>
             </View>
           )}
+
+          <View className="mb-3 flex-row items-center gap-2">
+            <KindSymbol kind={kind} />
+            <ThemeText variant="chip" size={13} color={KIND_COLORS[kind]}>
+              {kind}
+            </ThemeText>
+          </View>
 
           <TextContent
             ref={editorRef}
@@ -254,6 +274,23 @@ export default function NoteDetailScreen() {
         top={popupTop}
       >
         <MenuRow
+          label="change kind"
+          right={
+            <View className="flex-row items-center gap-[5px]">
+              <KindSymbol kind={kind} size={12} />
+              <ThemeText variant="meta">{kind}</ThemeText>
+            </View>
+          }
+          onPress={() => setChangingKind((v) => !v)}
+        />
+
+        {changingKind && (
+          <View className="px-3 py-2.5 border-b border-theme-line">
+            <KindSelector selected={kind} onSelect={handleChangeKind} />
+          </View>
+        )}
+
+        <MenuRow
           label="move to folder"
           right={
             folder ? (
@@ -295,7 +332,7 @@ export default function NoteDetailScreen() {
         <MenuRow label="share" onPress={handleShare} />
 
         <MenuRow
-          label="convert to task"
+          label="convert to action"
           onPress={() => {
             const taskId = convertNoteToTask(note.id);
             setMenuOpen(false);

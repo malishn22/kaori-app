@@ -7,21 +7,33 @@ import {
   PageHeader,
   ThemeText,
   FolderChipSelector,
+  KindSelector,
   FormatToolbar,
   EditorScreen,
   TextContent,
   type TextContentHandle,
 } from '@/components/ui';
-import { BUTTON_TEXT_ON_ACCENT } from '@/constants';
+import { BUTTON_TEXT_ON_ACCENT, NOTE_KINDS } from '@/constants';
+import type { NoteKind } from '@/types';
+
+const PLACEHOLDERS: Record<NoteKind, string> = {
+  note: "what's on your mind...",
+  experience: 'what happened...',
+  mood: 'how do you feel...',
+};
 
 export default function NewNoteScreen() {
   const router = useRouter();
-  const { folderId } = useLocalSearchParams<{ folderId?: string }>();
+  const { folderId, kind: initialKind } = useLocalSearchParams<{
+    folderId?: string;
+    kind?: string;
+  }>();
   const { addNote } = useStore();
   const folders = useActiveFolders();
   const { impactOnSave } = useHapticFeedback();
 
   const [text, setText] = useState('');
+  const [kind, setKind] = useState<NoteKind>(NOTE_KINDS.find((k) => k === initialKind) ?? 'note');
   const [selectedFolder, setSelectedFolder] = useState<string | null>(folderId ?? null);
   const editorRef = useRef<TextContentHandle>(null);
 
@@ -40,7 +52,7 @@ export default function NewNoteScreen() {
 
   async function handleSave() {
     if (!text.trim()) return;
-    await addNote(text.trim(), selectedFolder);
+    await addNote(text.trim(), selectedFolder, kind);
     impactOnSave();
     router.back();
   }
@@ -62,6 +74,10 @@ export default function NewNoteScreen() {
         }
       >
         <View className="px-6 pt-3">
+          <View className="mb-5">
+            <KindSelector selected={kind} onSelect={setKind} />
+          </View>
+
           <TextContent
             ref={editorRef}
             text=""
@@ -70,7 +86,7 @@ export default function NewNoteScreen() {
             draft={text}
             onDraftChange={setText}
             onCheckboxToggle={() => {}}
-            placeholder="what's on your mind..."
+            placeholder={PLACEHOLDERS[kind]}
           />
 
           <FolderChipSelector
@@ -90,7 +106,7 @@ export default function NewNoteScreen() {
             activeOpacity={0.85}
           >
             <ThemeText variant="button" color={BUTTON_TEXT_ON_ACCENT}>
-              save note
+              save {kind}
             </ThemeText>
           </TouchableOpacity>
         </View>

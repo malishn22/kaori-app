@@ -1,5 +1,6 @@
 export { TAB_BAR_BASE_HEIGHT } from './layout';
 export { FOLDER_COLORS } from './folderColors';
+export { KIND_COLORS, NOTE_KINDS, type EntryKind } from './kinds';
 export {
   BUTTON_TEXT_ON_ACCENT,
   DELETE_COLOR,

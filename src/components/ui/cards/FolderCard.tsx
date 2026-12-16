@@ -37,7 +37,7 @@ export function FolderCard({
   const isArchived = !!folder.archived;
   const counts = [
     noteCount > 0 && `${noteCount} notes`,
-    taskCount > 0 && `${taskCount} tasks`,
+    taskCount > 0 && `${taskCount} actions`,
   ].filter(Boolean);
 
   return (

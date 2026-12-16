@@ -60,7 +60,7 @@ export default function SettingsScreen() {
                   {profile.name}
                 </ThemeText>
                 <ThemeText variant="meta" style={{ marginTop: 4 }}>
-                  {notes.length} notes · {tasks.length} tasks · {routines.length} routines ·{' '}
+                  {notes.length} notes · {tasks.length} actions · {routines.length} routines ·{' '}
                   {folders.length} folders
                 </ThemeText>
               </View>
@@ -154,7 +154,7 @@ export default function SettingsScreen() {
               label="remind me"
               right={
                 <ThemeText variant="meta" size={13} color="ink4">
-                  set per task
+                  set per action
                 </ThemeText>
               }
             />

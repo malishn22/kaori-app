@@ -2,7 +2,7 @@
 // Re-exported here so the app keeps importing from '@/types'.
 import type { Folder, Note, Task, Routine } from 'kaori-core';
 
-export type { Folder, Note, Task, Routine, Profile } from 'kaori-core';
+export type { Folder, Note, NoteKind, Task, Routine, Profile } from 'kaori-core';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 

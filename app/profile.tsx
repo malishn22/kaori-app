@@ -49,7 +49,7 @@ export default function ProfileScreen() {
         order,
       })),
       notes: allNotes.map(
-        ({ id, folder, text, time, date, createdAt, tags, pinned, links, archived }) => ({
+        ({ id, folder, text, time, date, createdAt, tags, pinned, links, archived, kind }) => ({
           id,
           folder,
           text,
@@ -60,6 +60,7 @@ export default function ProfileScreen() {
           pinned,
           links,
           archived,
+          kind,
         }),
       ),
       tasks: allTasks.map(
@@ -138,7 +139,7 @@ export default function ProfileScreen() {
           <View className="flex-row gap-2.5">
             {[
               { val: allNotes.length, label: 'notes' },
-              { val: allTasks.length, label: 'tasks' },
+              { val: allTasks.length, label: 'actions' },
               { val: allRoutines.length, label: 'routines' },
             ].map(({ val, label }) => (
               <View
