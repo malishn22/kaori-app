@@ -9,6 +9,7 @@ import {
   useAnimatedPopup,
   useConfirmAction,
 } from '@/hooks';
+import { FolderIcon } from '@/assets/icons';
 import { useStore } from '@/providers/StoreProvider';
 import { useHoldSync } from '@/providers/SyncProvider';
 import {
@@ -162,7 +163,7 @@ export default function FolderDetailScreen() {
           </View>
 
           <View className="flex-row items-center gap-2 mb-1.5">
-            <ColorDot color={folder.color} size={10} />
+            <FolderIcon size={20} color={folder.color} strokeWidth={2} />
             {renaming ? (
               <View className="flex-1">
                 <CountedInput

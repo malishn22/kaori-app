@@ -5,10 +5,9 @@ import type { Note, Task, Folder } from '@/types';
 import { GrainOverlay } from '../primitives/GrainOverlay';
 import { ThemeText } from '../primitives/ThemeText';
 import { FormattedText } from '../primitives/FormattedText';
-import { ColorDot } from '../primitives/ColorDot';
 import { KindSymbol } from '../primitives/KindSymbol';
 import { RestoreChip } from '../primitives/RestoreChip';
-import { BookmarkIcon, CheckIcon } from '@/assets/icons';
+import { BookmarkIcon, CheckIcon, FolderIcon } from '@/assets/icons';
 import { SHADOW_CARD, CARD_TILTS, DELETE_COLOR, ARCHIVED_OPACITY } from '@/constants';
 import { formatDueDate, isOverdue, isDueSoon } from '@/utils';
 
@@ -91,7 +90,7 @@ export function ContentCard(props: ContentCardProps) {
           </View>
           {folder ? (
             <View className="mt-2.5 flex-row items-center gap-1.5">
-              <ColorDot color={folder.color} size={7} />
+              <FolderIcon size={13} color={folder.color} strokeWidth={2} />
               <ThemeText variant="chip" size={11.5} color="ink3" letterSpacing={0.3}>
                 {folder.name}
               </ThemeText>
@@ -167,7 +166,7 @@ export function ContentCard(props: ContentCardProps) {
         </View>
         {folder ? (
           <View className="mt-2.5 flex-row items-center gap-1.5">
-            <ColorDot color={folder.color} size={7} />
+            <FolderIcon size={13} color={folder.color} strokeWidth={2} />
             <ThemeText variant="chip" size={11.5} color="ink3" letterSpacing={0.3}>
               {folder.name}
             </ThemeText>

@@ -3,6 +3,7 @@ import { View, ScrollView, TouchableOpacity, Share } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
+import { FolderIcon } from '@/assets/icons';
 import { useStore } from '@/providers/StoreProvider';
 import { useSettings } from '@/providers/SettingsProvider';
 import {
@@ -15,7 +16,6 @@ import {
 } from '@/hooks';
 import {
   ThemeText,
-  ColorDot,
   Chip,
   PageHeader,
   MissingEntry,
@@ -263,7 +263,8 @@ export default function TaskDetailScreen() {
           {/* Folder pill */}
           {folder && (
             <View className="self-start mb-4">
-              <Chip color={folder.color} dot dotSize={7}>
+              <Chip color={folder.color}>
+                <FolderIcon size={13} color={folder.color} strokeWidth={2} />
                 <ThemeText variant="chip" size={12} color="cream">
                   {folder.name}
                 </ThemeText>
@@ -457,7 +458,7 @@ export default function TaskDetailScreen() {
           right={
             folder ? (
               <View className="flex-row items-center gap-[5px]">
-                <ColorDot color={folder.color} size={6} />
+                <FolderIcon size={12} color={folder.color} strokeWidth={2} />
                 <ThemeText variant="meta">{folder.name}</ThemeText>
               </View>
             ) : (

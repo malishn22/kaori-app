@@ -1,27 +1,16 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/theme';
-import { ColorDot } from './ColorDot';
 
 type ChipProps = {
   color?: string;
   active?: boolean;
-  dot?: boolean;
-  dotSize?: number;
   onPress?: () => void;
   paddingVertical?: number;
   children: React.ReactNode;
 };
 
-export function Chip({
-  color,
-  active = false,
-  dot = false,
-  dotSize = 6,
-  onPress,
-  paddingVertical = 6,
-  children,
-}: ChipProps) {
+export function Chip({ color, active = false, onPress, paddingVertical = 6, children }: ChipProps) {
   const { colors } = useTheme();
   const bg = color
     ? active
@@ -49,7 +38,6 @@ export function Chip({
         className={chipClass}
         style={dynamicStyle}
       >
-        {dot && color && <ColorDot color={color} size={dotSize} />}
         {children}
       </TouchableOpacity>
     );
@@ -57,7 +45,6 @@ export function Chip({
 
   return (
     <View className={chipClass} style={dynamicStyle}>
-      {dot && color && <ColorDot color={color} size={dotSize} />}
       {children}
     </View>
   );
