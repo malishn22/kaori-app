@@ -28,7 +28,6 @@ import {
 import { toEditableText, fromEditableText } from '@/utils/links';
 import { BUTTON_TEXT_ON_ACCENT, DELETE_COLOR } from '@/constants';
 import { computeDisplayStrings, formatTimeOfDay, dateKey } from '@/utils/time';
-import { cancelRoutineReminders } from '@/utils/notifications';
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -365,11 +364,11 @@ export default function RoutineDetailScreen() {
           onPress={handlePin}
         />
 
-        {routine.active && settings.notificationsEnabled && (
+        {routine.active && routine.reminderTime && settings.notificationsEnabled && (
           <MenuRow
             label="mute reminder"
             onPress={() => {
-              cancelRoutineReminders(routine.id);
+              updateRoutine(routine.id, { reminderTime: null });
               impact();
               closeMenu();
             }}

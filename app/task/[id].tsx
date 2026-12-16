@@ -30,9 +30,15 @@ import {
 } from '@/components/ui';
 import { toEditableText, fromEditableText } from '@/utils/links';
 import { BUTTON_TEXT_ON_ACCENT, DELETE_COLOR } from '@/constants';
-import { formatDueDate, isOverdue, isDueSoon, getDateChipOptions, isSameDay } from '@/utils';
+import {
+  formatDueDate,
+  isOverdue,
+  isDueSoon,
+  getDateChipOptions,
+  isSameDay,
+  moveReminder,
+} from '@/utils';
 import { computeDisplayStrings } from '@/utils/time';
-import { cancelTaskReminder } from '@/utils/notifications';
 
 const MONTH_SHORT = [
   'Jan',
@@ -144,6 +150,11 @@ export default function TaskDetailScreen() {
     setShowDatePicker(false);
     setShowReminderPicker(false);
     startTitleEditing(toEditableText(task!.title, task!.links ?? {}));
+  }
+
+  function changeDueDate(date: Date | null) {
+    setDraftDueDate(date);
+    setDraftReminderAt((reminder) => moveReminder(reminder, date));
   }
 
   function cancelEdit() {
@@ -298,7 +309,7 @@ export default function TaskDetailScreen() {
                   <Chip
                     active={draftDueDate === null}
                     onPress={() => {
-                      setDraftDueDate(null);
+                      changeDueDate(null);
                       setShowDatePicker(false);
                     }}
                   >
@@ -322,7 +333,7 @@ export default function TaskDetailScreen() {
                         key={opt.label}
                         active={isActive}
                         onPress={() => {
-                          setDraftDueDate(opt.date);
+                          changeDueDate(opt.date);
                           setShowDatePicker(false);
                         }}
                       >
@@ -479,11 +490,11 @@ export default function TaskDetailScreen() {
           onPress={handlePin}
         />
 
-        {task.dueDate && settings.notificationsEnabled && (
+        {task.reminderAt && !task.done && settings.notificationsEnabled && (
           <MenuRow
             label="mute reminder"
             onPress={() => {
-              cancelTaskReminder(task.id);
+              updateTask(task.id, { reminderAt: null });
               impact();
               closeMenu();
             }}
@@ -513,7 +524,7 @@ export default function TaskDetailScreen() {
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         value={draftDueDate}
-        onChange={setDraftDueDate}
+        onChange={changeDueDate}
         minimumDate={new Date()}
       />
 

@@ -1,6 +1,7 @@
 import type { Note, Folder, Profile, Task, Routine } from '@/types';
 import { DEFAULT_PROFILE } from 'kaori-core';
 import { SEED_NOTES, SEED_FOLDERS, SEED_TASKS, SEED_ROUTINES } from '@/types';
+import { isSameDay, moveReminder } from './dueDate';
 import { safeGet, safeSet, safeMultiGet, safeMultiSet, safeMultiRemove } from './storage';
 
 const KEYS = {
@@ -14,6 +15,16 @@ const KEYS = {
 export { KEYS };
 
 const RESET_KEY = '@kaori_reset_v2';
+
+// Changing a due date used to leave its reminder behind on the old day, and clearing the date
+// kept a reminder the editor no longer showed. Bring open tasks saved that way back in line.
+function repairReminder(task: Task): Task {
+  if (!task.reminderAt || task.done || task.archived) return task;
+  const reminder = new Date(task.reminderAt);
+  const due = task.dueDate ? new Date(task.dueDate) : null;
+  if (due && isSameDay(reminder, due)) return task;
+  return { ...task, reminderAt: moveReminder(reminder, due)?.toISOString() ?? null };
+}
 
 export { DEFAULT_PROFILE };
 
@@ -71,7 +82,7 @@ export async function loadInitialData(): Promise<{
       ? { ...DEFAULT_PROFILE, ...JSON.parse(rawProfile) }
       : DEFAULT_PROFILE;
     const tasks = rawTasks
-      ? JSON.parse(rawTasks).map((t: Task) => ({ ...t, links: t.links ?? {} }))
+      ? JSON.parse(rawTasks).map((t: Task) => repairReminder({ ...t, links: t.links ?? {} }))
       : SEED_TASKS;
     const routines = rawRoutines
       ? JSON.parse(rawRoutines).map((r: Routine) => ({

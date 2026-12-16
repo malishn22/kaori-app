@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 import { fromEditableText } from '@/utils/links';
 import { BUTTON_TEXT_ON_ACCENT } from '@/constants';
-import { getDateChipOptions, isSameDay, formatDueDate } from '@/utils';
+import { getDateChipOptions, isSameDay, formatDueDate, moveReminder } from '@/utils';
 
 const MONTH_SHORT = [
   'Jan',
@@ -90,9 +90,13 @@ export default function NewTaskScreen() {
     router.back();
   }
 
+  function changeDueDate(date: Date | null) {
+    setDueDate(date);
+    setDraftReminderAt((reminder) => moveReminder(reminder, date));
+  }
+
   function handleClearDueDate() {
-    setDueDate(null);
-    setDraftReminderAt(null);
+    changeDueDate(null);
     setShowDatePicker(false);
   }
 
@@ -147,7 +151,7 @@ export default function NewTaskScreen() {
                       key={opt.label}
                       active={isActive}
                       onPress={() => {
-                        setDueDate(opt.date);
+                        changeDueDate(opt.date);
                         setShowDatePicker(false);
                       }}
                     >
@@ -221,7 +225,7 @@ export default function NewTaskScreen() {
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
         value={dueDate}
-        onChange={setDueDate}
+        onChange={changeDueDate}
         minimumDate={new Date()}
       />
 

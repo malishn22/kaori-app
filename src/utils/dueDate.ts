@@ -25,6 +25,14 @@ export function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
+/** The reminder that goes with a changed due date: same time of day on the new day, or none. */
+export function moveReminder(reminderAt: Date | null, dueDate: Date | null): Date | null {
+  if (!reminderAt || !dueDate) return null;
+  const moved = new Date(dueDate);
+  moved.setHours(reminderAt.getHours(), reminderAt.getMinutes(), 0, 0);
+  return moved;
+}
+
 export function formatDueDate(iso: string): string {
   const due = startOfDay(new Date(iso));
   const today = startOfDay(new Date());

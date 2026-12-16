@@ -8,13 +8,13 @@ type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
 
 export function createRoutineActions(setRoutines: SetState<Routine[]>) {
   function addRoutine(
-    id: string,
     title: string,
     daysOfWeek: number[],
     reminderTime: string | null,
     links: Record<string, string> = {},
   ) {
     const createdAt = new Date().toISOString();
+    const id = Date.now().toString();
     const newRoutine: Routine = {
       id,
       title,

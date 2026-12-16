@@ -14,13 +14,10 @@ import {
 import { useSettings } from './SettingsProvider';
 import {
   configureNotifications,
-  requestPermissions,
-  scheduleTaskReminder,
-  cancelTaskReminder,
+  cancelAllReminders,
   rescheduleAllReminders,
-  scheduleRoutineReminders,
-  cancelRoutineReminders,
-  rescheduleAllRoutineReminders,
+  syncTaskReminders,
+  syncRoutineReminders,
 } from '@/utils/notifications';
 
 type StoreContextValue = {
@@ -148,142 +145,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Non-critical: notification permissions run after data is ready, decoupled from splash.
-  // Read tasks/routines via ref so this doesn't re-run on every edit.
-  // rescheduleAllReminders wipes every OS-level notification (tasks + routines), so
-  // rescheduleAllRoutineReminders must run immediately after to re-derive routines.
+  // Keep the scheduled reminders in step with the data, whichever action changed it. The first
+  // run (app start, or reminders switched on) schedules everything; later runs only what changed.
+  const remindersFor = useRef<{ tasks: Task[]; routines: Routine[] } | null>(null);
   useEffect(() => {
-    if (!dataLoaded || !settings.notificationsEnabled) return;
-    requestPermissions().then((granted) => {
-      if (granted) {
-        rescheduleAllReminders(tasksRef.current).then(() =>
-          rescheduleAllRoutineReminders(routinesRef.current),
-        );
-      }
-    });
-  }, [dataLoaded, settings.notificationsEnabled]);
+    if (!dataLoaded) return;
+    const before = remindersFor.current;
+    remindersFor.current = settings.notificationsEnabled ? { tasks, routines } : null;
+
+    if (!settings.notificationsEnabled) {
+      if (before) cancelAllReminders();
+    } else if (!before) {
+      rescheduleAllReminders(() => ({ tasks: tasksRef.current, routines: routinesRef.current }));
+    } else {
+      syncTaskReminders(before.tasks, tasks);
+      syncRoutineReminders(before.routines, routines);
+    }
+  }, [dataLoaded, settings.notificationsEnabled, tasks, routines]);
 
   const noteActions = createNoteActions(setNotes, setFolders);
-  const rawTaskActions = createTaskActions(setTasks, setFolders);
+  const taskActions = createTaskActions(setTasks, setFolders);
   const folderActions = createFolderActions(setFolders, setNotes, setTasks);
-  const rawRoutineActions = createRoutineActions(setRoutines);
-
-  // Notification-aware task action wrappers
-  const taskActions = {
-    addTask(
-      title: string,
-      dueDate: string | null,
-      folderId: string | null,
-      reminderAt?: string | null,
-      links?: Record<string, string>,
-    ) {
-      rawTaskActions.addTask(title, dueDate, folderId, reminderAt, links);
-    },
-    updateTask(
-      id: string,
-      patch: Partial<
-        Pick<Task, 'title' | 'dueDate' | 'reminderAt' | 'folder' | 'pinned' | 'done' | 'links'>
-      >,
-    ) {
-      rawTaskActions.updateTask(id, patch);
-      if (settings.notificationsEnabled && 'reminderAt' in patch) {
-        const task = tasksRef.current.find((t) => t.id === id);
-        if (task) {
-          const updated = { ...task, ...patch };
-          if (updated.reminderAt) {
-            scheduleTaskReminder(updated);
-          } else {
-            cancelTaskReminder(id);
-          }
-        }
-      }
-    },
-    toggleTask(id: string) {
-      rawTaskActions.toggleTask(id);
-      cancelTaskReminder(id);
-    },
-    deleteTask(id: string) {
-      rawTaskActions.deleteTask(id);
-      cancelTaskReminder(id);
-    },
-    archiveTask(id: string, archived: boolean) {
-      rawTaskActions.archiveTask(id, archived);
-      if (archived) {
-        cancelTaskReminder(id);
-      } else if (settings.notificationsEnabled) {
-        const task = tasksRef.current.find((t) => t.id === id);
-        if (task?.reminderAt) {
-          scheduleTaskReminder({ ...task, archived: false });
-        }
-      }
-    },
-    pinTask: rawTaskActions.pinTask,
-  };
-
-  // Notification-aware routine action wrappers
-  const routineActions = {
-    addRoutine(
-      title: string,
-      daysOfWeek: number[],
-      reminderTime: string | null,
-      links?: Record<string, string>,
-    ) {
-      const id = Date.now().toString();
-      rawRoutineActions.addRoutine(id, title, daysOfWeek, reminderTime, links);
-      if (settings.notificationsEnabled && reminderTime) {
-        scheduleRoutineReminders({
-          id,
-          title,
-          daysOfWeek,
-          reminderTime,
-          active: true,
-          createdAt: new Date().toISOString(),
-          pinned: false,
-          completions: {},
-          links: links ?? {},
-        });
-      }
-    },
-    updateRoutine(
-      id: string,
-      patch: Partial<
-        Pick<Routine, 'title' | 'daysOfWeek' | 'reminderTime' | 'pinned' | 'active' | 'links'>
-      >,
-    ) {
-      rawRoutineActions.updateRoutine(id, patch);
-      if (
-        settings.notificationsEnabled &&
-        ('title' in patch || 'daysOfWeek' in patch || 'reminderTime' in patch || 'active' in patch)
-      ) {
-        const routine = routinesRef.current.find((r) => r.id === id);
-        if (routine) {
-          const updated = { ...routine, ...patch };
-          if (updated.active && updated.daysOfWeek.length > 0 && updated.reminderTime) {
-            scheduleRoutineReminders(updated);
-          } else {
-            cancelRoutineReminders(id);
-          }
-        }
-      }
-    },
-    toggleRoutineDone: rawRoutineActions.toggleRoutineDone,
-    deleteRoutine(id: string) {
-      rawRoutineActions.deleteRoutine(id);
-      cancelRoutineReminders(id);
-    },
-    archiveRoutine(id: string, archived: boolean) {
-      rawRoutineActions.archiveRoutine(id, archived);
-      if (archived) {
-        cancelRoutineReminders(id);
-      } else if (settings.notificationsEnabled) {
-        const routine = routinesRef.current.find((r) => r.id === id);
-        if (routine?.active && routine.daysOfWeek.length > 0 && routine.reminderTime) {
-          scheduleRoutineReminders({ ...routine, archived: false });
-        }
-      }
-    },
-    pinRoutine: rawRoutineActions.pinRoutine,
-  };
+  const routineActions = createRoutineActions(setRoutines);
 
   function convertTaskToNote(taskId: string): string {
     const task = tasks.find((t) => t.id === taskId);
@@ -315,8 +198,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       safeSet(KEYS.tasks, JSON.stringify(next));
       return next;
     });
-
-    cancelTaskReminder(taskId);
 
     if (extractUrls(task.title).length > 0) {
       resolveNoteLinks(task.title).then((links) => {

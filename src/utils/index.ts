@@ -9,7 +9,14 @@ export {
   nextOccurrence,
   formatTimeOfDay,
 } from './time';
-export { formatDueDate, isOverdue, isDueSoon, getDateChipOptions, isSameDay } from './dueDate';
+export {
+  formatDueDate,
+  isOverdue,
+  isDueSoon,
+  getDateChipOptions,
+  isSameDay,
+  moveReminder,
+} from './dueDate';
 export {
   extractUrls,
   getDomain,

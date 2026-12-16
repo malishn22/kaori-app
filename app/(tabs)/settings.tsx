@@ -17,11 +17,6 @@ import {
 } from '@/components/ui';
 import { MoonIcon, SparkleIcon, BellIcon, ChevronIcon } from '@/assets/icons';
 import { TAB_BAR_BASE_HEIGHT } from '@/constants/layout';
-import {
-  cancelAllReminders,
-  rescheduleAllReminders,
-  rescheduleAllRoutineReminders,
-} from '@/utils/notifications';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -134,16 +129,7 @@ export default function SettingsScreen() {
               right={
                 <CustomSwitch
                   value={settings.notificationsEnabled}
-                  onValueChange={(v) => {
-                    setSetting('notificationsEnabled', v);
-                    if (!v) {
-                      cancelAllReminders();
-                    } else {
-                      rescheduleAllReminders(tasks).then(() =>
-                        rescheduleAllRoutineReminders(routines),
-                      );
-                    }
-                  }}
+                  onValueChange={(v) => setSetting('notificationsEnabled', v)}
                 />
               }
               borderBottom
