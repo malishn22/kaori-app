@@ -1,4 +1,5 @@
 import type { Task, Folder } from '@/types';
+import { createId } from 'kaori-core';
 import { safeSet } from '@/utils/storage';
 import { KEYS } from '@/utils/migration';
 import { resolveLinksFor } from './resolveLinksFor';
@@ -14,7 +15,7 @@ export function createTaskActions(setTasks: SetState<Task[]>, setFolders: SetSta
     links: Record<string, string> = {},
   ) {
     const createdAt = new Date().toISOString();
-    const taskId = Date.now().toString();
+    const taskId = createId();
     const newTask: Task = {
       id: taskId,
       folder: folderId,

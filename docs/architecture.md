@@ -1,8 +1,8 @@
 # Architecture
 
 Kaori is an offline-first note & task manager built with Expo Router and React
-Native. All state lives in React Context providers and persists to AsyncStorage;
-there is no backend.
+Native. All state lives in React Context providers and persists to AsyncStorage.
+An optional server keeps several devices in step; the app never waits for it.
 
 ## Data flow
 
@@ -32,8 +32,9 @@ GestureHandlerRootView
     SettingsProvider          ← theme tone/accent + app settings
       ThemeVarsRoot           ← injects CSS variables from settings
         StoreProvider         ← all app data
-          SettingSheetProvider ← ephemeral settings-sheet UI state
-            <Stack />          ← Expo Router screens
+          SyncProvider        ← sends and receives changes
+            SettingSheetProvider ← ephemeral settings-sheet UI state
+              <Stack />          ← Expo Router screens
 ```
 
 `StoreProvider` is nested inside `SettingsProvider`/`ThemeVarsRoot` so that
@@ -41,7 +42,7 @@ theming is available app-wide and settings load before data renders.
 
 ## State management
 
-Three Context providers, each persisting independently to AsyncStorage.
+Four Context providers, each persisting independently to AsyncStorage.
 
 ### StoreProvider
 
@@ -76,6 +77,12 @@ metadata is resolved through the shared
 On startup, `StoreProvider` loads data via `loadInitialData()` and reschedules
 any active task reminders followed by active routine reminders (see
 [features.md → Reminders](features.md#reminders--notifications)).
+
+### SyncProvider
+
+[src/providers/SyncProvider.tsx](../src/providers/SyncProvider.tsx) watches the store's data and runs
+kaori-core's sync client. Changes from other devices enter the store through `applySynced`, which stores
+them before the lists change. See [features.md → Sync](features.md#sync).
 
 ### SettingsProvider
 

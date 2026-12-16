@@ -1,5 +1,6 @@
 import type { Note, NoteKind, Folder } from '@/types';
 import { computeDisplayStrings } from '@/utils/time';
+import { createId } from 'kaori-core';
 import { safeSet } from '@/utils/storage';
 import { KEYS } from '@/utils/migration';
 import { resolveLinksFor } from './resolveLinksFor';
@@ -10,7 +11,7 @@ export function createNoteActions(setNotes: SetState<Note[]>, setFolders: SetSta
   function addNote(text: string, folderId: string | null, kind: NoteKind = 'note') {
     const createdAt = new Date().toISOString();
     const { time, date } = computeDisplayStrings(createdAt);
-    const noteId = Date.now().toString();
+    const noteId = createId();
     const newNote: Note = {
       id: noteId,
       folder: folderId,

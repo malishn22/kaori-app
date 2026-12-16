@@ -61,7 +61,9 @@
           "speechRecognitionPermission": "Kaori needs speech recognition access to transcribe what you say.",
           "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
-      ]
+      ],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      "./plugins/withHomeCertificate"
     ]
   }
 }

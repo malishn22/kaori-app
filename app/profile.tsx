@@ -9,12 +9,12 @@ import {
   ThemeText,
   HeaderText,
   PageHeader,
-  CustomSwitch,
   ProfileCard,
   SectionTitle,
   MenuRow,
+  SyncSection,
 } from '@/components/ui';
-import { CloudIcon, ArrowIcon, FolderIcon } from '@/assets/icons';
+import { ArrowIcon, FolderIcon } from '@/assets/icons';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -123,6 +123,7 @@ export default function ProfileScreen() {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <ProfileCard
           initial={profile.initial}
@@ -194,14 +195,7 @@ export default function ProfileScreen() {
         <View className="mt-3 bg-theme-paper rounded-[14px] border border-theme-line px-4 overflow-hidden">
           <GrainOverlay />
 
-          <MenuRow
-            icon={<CloudIcon size={18} color={colors.ink3} strokeWidth={1.4} />}
-            label="cloud — synced"
-            subtitle={`just now · all ${notes.length} notes`}
-            right={<CustomSwitch value={true} />}
-            paddingHorizontal={0}
-            gap={12}
-          />
+          <SyncSection />
 
           <MenuRow
             icon={<ArrowIcon size={18} color={colors.ink3} strokeWidth={1.4} />}

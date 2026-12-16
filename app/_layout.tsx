@@ -11,6 +11,7 @@ import { IS_EXPO_GO } from '@/utils/notifications';
 import { useTheme, getColors, themeVars } from '@/theme';
 import { SettingsProvider, useSettings } from '@/providers/SettingsProvider';
 import { StoreProvider, useStore } from '@/providers/StoreProvider';
+import { SyncProvider } from '@/providers/SyncProvider';
 import { SettingSheetProvider, useSettingSheet } from '@/providers/SettingSheetProvider';
 import { SettingSheet } from '@/components/ui';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -108,28 +109,30 @@ export default function RootLayout() {
         <SettingsProvider>
           <ThemeVarsRoot>
             <StoreProvider>
-              <SettingSheetProvider>
-                <SplashHider fontsLoaded={loaded} />
-                <NotificationHandler />
-                <StatusBar style="light" />
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: { backgroundColor: getColors().bg },
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="folder/[id]" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="folder/new" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="note/[id]" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="note/new" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="task/new" options={{ animation: 'slide_from_right' }} />
-                  <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
-                </Stack>
-                <RootSettingSheets />
-                <AndroidNavBarFill />
-              </SettingSheetProvider>
+              <SyncProvider>
+                <SettingSheetProvider>
+                  <SplashHider fontsLoaded={loaded} />
+                  <NotificationHandler />
+                  <StatusBar style="light" />
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: getColors().bg },
+                    }}
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="folder/[id]" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="folder/new" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="note/[id]" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="note/new" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="task/new" options={{ animation: 'slide_from_right' }} />
+                    <Stack.Screen name="task/[id]" options={{ animation: 'slide_from_right' }} />
+                  </Stack>
+                  <RootSettingSheets />
+                  <AndroidNavBarFill />
+                </SettingSheetProvider>
+              </SyncProvider>
             </StoreProvider>
           </ThemeVarsRoot>
         </SettingsProvider>

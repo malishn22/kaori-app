@@ -3,8 +3,8 @@
 The data types are defined in `kaori-core` (the sibling `../kaori-core` package,
 shared with kaori-desktop and the single source of truth) and re-exported by
 [src/types/data.ts](../src/types/data.ts), so the app imports them from
-`@/types`. Data is stored locally via AsyncStorage; there is no backend or
-remote schema.
+`@/types`. Data is stored locally via AsyncStorage. With sync on, the same items travel to the server
+field by field; which fields, and what a missing one means, is in `kaori-core/src/sync/fields.ts`.
 
 ## Types
 
@@ -95,16 +95,19 @@ error-safe helpers: `safeGet`, `safeSet`, `safeMultiGet`, `safeMultiSet`,
 `safeMultiRemove`. Actions and migration use these rather than calling
 AsyncStorage directly.
 
+The sync token is the exception: it is in the system's secure storage (`expo-secure-store`).
+
 ### AsyncStorage keys
 
-| Key               | Contents                        | Defined in     |
-| ----------------- | ------------------------------- | -------------- |
-| `@kaori_notes`    | JSON `Note[]`                   | `migration.ts` |
-| `@kaori_folders`  | JSON `Folder[]`                 | `migration.ts` |
-| `@kaori_tasks`    | JSON `Task[]`                   | `migration.ts` |
-| `@kaori_routines` | JSON `Routine[]`                | `migration.ts` |
-| `@kaori_profile`  | JSON `Profile`                  | `migration.ts` |
-| `@kaori_reset_v2` | Migration flag (`'1'` once run) | `migration.ts` |
+| Key               | Contents                        | Defined in       |
+| ----------------- | ------------------------------- | ---------------- |
+| `@kaori_notes`    | JSON `Note[]`                   | `migration.ts`   |
+| `@kaori_folders`  | JSON `Folder[]`                 | `migration.ts`   |
+| `@kaori_tasks`    | JSON `Task[]`                   | `migration.ts`   |
+| `@kaori_routines` | JSON `Routine[]`                | `migration.ts`   |
+| `@kaori_profile`  | JSON `Profile`                  | `migration.ts`   |
+| `@kaori_sync_*`   | Server address, sync state      | `syncStorage.ts` |
+| `@kaori_reset_v2` | Migration flag (`'1'` once run) | `migration.ts`   |
 
 ## Loading & migration
 

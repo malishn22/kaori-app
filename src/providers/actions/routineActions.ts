@@ -1,4 +1,5 @@
 import type { Routine } from '@/types';
+import { createId } from 'kaori-core';
 import { safeSet } from '@/utils/storage';
 import { KEYS } from '@/utils/migration';
 import { dateKey } from '@/utils/time';
@@ -14,7 +15,7 @@ export function createRoutineActions(setRoutines: SetState<Routine[]>) {
     links: Record<string, string> = {},
   ) {
     const createdAt = new Date().toISOString();
-    const id = Date.now().toString();
+    const id = createId();
     const newRoutine: Routine = {
       id,
       title,

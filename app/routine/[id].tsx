@@ -16,6 +16,7 @@ import {
   ThemeText,
   Chip,
   PageHeader,
+  MissingEntry,
   MenuRow,
   ReminderPicker,
   PopupMenu,
@@ -99,7 +100,7 @@ export default function RoutineDetailScreen() {
     close: closePopup,
   } = useAnimatedPopup();
 
-  if (!routine) return null;
+  if (!routine) return <MissingEntry />;
 
   const { date, time } = computeDisplayStrings(routine.createdAt);
   const doneToday = !!routine.completions[dateKey()];

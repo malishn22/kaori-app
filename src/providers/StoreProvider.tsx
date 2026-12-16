@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createId, patchItems, type Patch } from 'kaori-core';
 import type { Note, NoteKind, Folder, Profile, Task, Routine } from '@/types';
 import { SEED_NOTES, SEED_FOLDERS, SEED_TASKS, SEED_ROUTINES } from '@/types';
 import { loadInitialData, DEFAULT_PROFILE, KEYS } from '@/utils/migration';
@@ -78,6 +80,8 @@ type StoreContextValue = {
   deleteRoutine: (id: string) => void;
   archiveRoutine: (id: string, archived: boolean) => void;
   pinRoutine: (id: string, pinned: boolean) => void;
+  /** Take in changes from other devices. Resolves once they are stored, rejects if they aren't. */
+  applySynced: (patches: Patch[]) => Promise<void>;
 };
 
 const StoreContext = createContext<StoreContextValue>({
@@ -114,6 +118,7 @@ const StoreContext = createContext<StoreContextValue>({
   deleteRoutine: () => {},
   archiveRoutine: () => {},
   pinRoutine: () => {},
+  applySynced: async () => {},
 });
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -124,6 +129,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [routines, setRoutines] = useState<Routine[]>(SEED_ROUTINES);
   const [dataLoaded, setDataLoaded] = useState(false);
   const { settings } = useSettings();
+  const notesRef = useRef<Note[]>(notes);
+  notesRef.current = notes;
+  const foldersRef = useRef<Folder[]>(folders);
+  foldersRef.current = folders;
+  const profileRef = useRef<Profile>(profile);
+  profileRef.current = profile;
   const tasksRef = useRef<Task[]>(tasks);
   tasksRef.current = tasks;
   const routinesRef = useRef<Routine[]>(routines);
@@ -174,7 +185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     const createdAt = new Date().toISOString();
     const { time, date } = computeDisplayStrings(createdAt);
-    const noteId = Date.now().toString();
+    const noteId = createId();
     const newNote: Note = {
       id: noteId,
       folder: task.folder,
@@ -217,7 +228,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!note) return '';
 
     const createdAt = new Date().toISOString();
-    const taskId = Date.now().toString();
+    const taskId = createId();
     const newTask: Task = {
       id: taskId,
       folder: note.folder,
@@ -259,6 +270,40 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await safeSet(KEYS.profile, JSON.stringify(nextProfile));
   }
 
+  // Stored first, and not through safeSet: sync must not record as received what was never
+  // stored. The lists are then patched from whatever they are by that time, so an edit made
+  // meanwhile stays.
+  async function applySynced(patches: Patch[]) {
+    const profilePatch = patches.find((p) => p.type === 'profile' && !p.deleted);
+    const patchProfile = (prev: Profile): Profile =>
+      profilePatch && !profilePatch.deleted ? { ...prev, ...profilePatch.fields } : prev;
+
+    await AsyncStorage.multiSet([
+      [KEYS.notes, JSON.stringify(patchItems('note', notesRef.current, patches))],
+      [KEYS.tasks, JSON.stringify(patchItems('task', tasksRef.current, patches))],
+      [KEYS.routines, JSON.stringify(patchItems('routine', routinesRef.current, patches))],
+      [KEYS.folders, JSON.stringify(patchItems('folder', foldersRef.current, patches))],
+      [KEYS.profile, JSON.stringify(patchProfile(profileRef.current))],
+    ]);
+
+    function update<T>(
+      set: React.Dispatch<React.SetStateAction<T>>,
+      key: string,
+      patch: (prev: T) => T,
+    ) {
+      set((prev) => {
+        const next = patch(prev);
+        if (next !== prev) safeSet(key, JSON.stringify(next));
+        return next;
+      });
+    }
+    update(setNotes, KEYS.notes, (prev) => patchItems('note', prev, patches));
+    update(setTasks, KEYS.tasks, (prev) => patchItems('task', prev, patches));
+    update(setRoutines, KEYS.routines, (prev) => patchItems('routine', prev, patches));
+    update(setFolders, KEYS.folders, (prev) => patchItems('folder', prev, patches));
+    update(setProfile, KEYS.profile, patchProfile);
+  }
+
   return (
     <StoreContext.Provider
       value={{
@@ -275,6 +320,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         convertTaskToNote,
         convertNoteToTask,
+        applySynced,
       }}
     >
       {children}

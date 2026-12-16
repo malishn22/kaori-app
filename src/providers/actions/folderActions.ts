@@ -1,4 +1,5 @@
 import type { Note, Task, Folder } from '@/types';
+import { createId } from 'kaori-core';
 import { safeSet } from '@/utils/storage';
 import { KEYS } from '@/utils/migration';
 
@@ -12,7 +13,7 @@ export function createFolderActions(
   function addFolder(name: string, color: string, note: string) {
     const createdAt = new Date().toISOString();
     const newFolder: Folder = {
-      id: Date.now().toString(),
+      id: createId(),
       name,
       count: 0,
       color,

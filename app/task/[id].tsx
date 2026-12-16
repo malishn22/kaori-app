@@ -18,6 +18,7 @@ import {
   ColorDot,
   Chip,
   PageHeader,
+  MissingEntry,
   MenuRow,
   CalendarPicker,
   ReminderPicker,
@@ -130,7 +131,7 @@ export default function TaskDetailScreen() {
     close: closePopup,
   } = useAnimatedPopup();
 
-  if (!task) return null;
+  if (!task) return <MissingEntry />;
 
   const { date, time } = computeDisplayStrings(task.createdAt);
 

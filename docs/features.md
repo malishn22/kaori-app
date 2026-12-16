@@ -102,6 +102,28 @@ OS reschedules the next occurrence itself.
   saved time. Routines reuse the same picker for `reminderTime`, discarding
   the date component.
 
+## Sync
+
+Keeps the phone and the computers in step through [kaori-server](https://github.com/malishn22/kaori-server)
+on the homelab. Set up on the profile page with the server's address and token; without them the app
+is local only.
+
+- **When:** at app start, on return to the app, three seconds after a change (or at once when leaving the
+  app), and with "sync now". Offline, changes wait for the next time.
+- **How changes merge:** field by field, the newer edit wins; each day of a routine is its own field.
+  Note text is never overwritten unseen: if two devices changed it, or one deleted the note meanwhile, the
+  other version stays as a note that starts with "conflicted copy".
+- **Deleting** is only ever sent when something was deleted in the app. An entry that is missing at start is
+  fetched again instead.
+- **Editing holds sync** (`useHoldSync`, in `useInlineEdit` and the folder page), so a draft can't have the
+  entry change under it.
+- **Not synced:** theme, accent, the reminder switch, `Folder.count` and `Folder.updated`.
+- The rules are in `kaori-core/src/sync/`, shared with kaori-desktop and tested there (`npm test`). The app's
+  side is [SyncProvider](../src/providers/SyncProvider.tsx), `applySynced` in `StoreProvider`, and
+  [syncStorage.ts](../src/utils/syncStorage.ts).
+- The server's certificate comes from the home certificate authority, which Android apps ignore by default.
+  [withHomeCertificate.js](../plugins/withHomeCertificate.js) allows it for `kaori.internal` only.
+
 ## Long lists
 
 Notes, actions, the archive and folder pages use

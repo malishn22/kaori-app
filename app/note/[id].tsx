@@ -16,6 +16,7 @@ import {
   ColorDot,
   Chip,
   PageHeader,
+  MissingEntry,
   GrainOverlay,
   FormatToolbar,
   MenuRow,
@@ -27,6 +28,7 @@ import {
   TextContent,
   type TextContentHandle,
 } from '@/components/ui';
+import { computeDisplayStrings } from '@/utils/time';
 import { toEditableText, fromEditableText } from '@/utils/links';
 import { BUTTON_TEXT_ON_ACCENT, DELETE_COLOR, KIND_COLORS } from '@/constants';
 import type { NoteKind } from '@/types';
@@ -86,9 +88,12 @@ export default function NoteDetailScreen() {
     close: closePopup,
   } = useAnimatedPopup();
 
-  if (!note) return null;
+  if (!note) return <MissingEntry />;
 
   const kind = note.kind ?? 'note';
+
+  // Not the stored date: that says "today" forever.
+  const created = computeDisplayStrings(note.createdAt);
 
   const wordCount = (editing ? draft : note.text).trim().split(/\s+/).filter(Boolean).length;
 
@@ -211,7 +216,7 @@ export default function NoteDetailScreen() {
           {/* Meta */}
           <View className="flex-row gap-3 mt-[18px]">
             <ThemeText variant="meta">
-              {note.date === 'today' ? 'today' : note.date}, {note.time}
+              {created.date}, {created.time}
             </ThemeText>
             <ThemeText variant="meta" style={{ opacity: 0.4 }}>
               ·

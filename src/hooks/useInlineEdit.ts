@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useHoldSync } from '@/providers/SyncProvider';
 
 type UseInlineEditOptions = {
   initialValue: string;
@@ -8,6 +9,7 @@ type UseInlineEditOptions = {
 export function useInlineEdit({ initialValue, onSave }: UseInlineEditOptions) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialValue);
+  useHoldSync(editing);
 
   const startEditing = useCallback(
     (overrideValue?: string) => {

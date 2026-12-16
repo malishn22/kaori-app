@@ -10,6 +10,7 @@ import {
   useConfirmAction,
 } from '@/hooks';
 import { useStore } from '@/providers/StoreProvider';
+import { useHoldSync } from '@/providers/SyncProvider';
 import {
   NoteCard,
   TaskCard,
@@ -18,6 +19,7 @@ import {
   HeaderText,
   ColorDot,
   PageHeader,
+  MissingEntry,
   CardList,
   MenuRow,
   KindSymbol,
@@ -52,6 +54,7 @@ export default function FolderDetailScreen() {
   const [fabMenuOpen, setFabMenuOpen] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [renaming, setRenaming] = useState(false);
+  useHoldSync(renaming);
   const [draftName, setDraftName] = useState('');
   const inputRef = useRef<TextInput>(null);
 
@@ -72,7 +75,7 @@ export default function FolderDetailScreen() {
     onHaptic: notificationWarning,
   });
 
-  if (!folder) return null;
+  if (!folder) return <MissingEntry />;
 
   function openMenu() {
     confirmDelete.reset();
