@@ -89,7 +89,7 @@ app/                    # Expo Router screens (file-based routing)
 
 src/
   components/ui/        # All UI components
-    cards/              # NoteCard, TaskCard, RoutineCard, FolderCard, SwipeablePinWrapper
+    cards/              # NoteCard, TaskCard, RoutineCard, FolderCard, SwipeableCard
     layout/             # TabBar, PageHeader, FAB, EmptyState, PopupMenu
     primitives/         # ThemeText, Input, Chip, FormattedText, Divider
     pickers/            # CalendarPicker, FolderChipSelector, ReminderPicker, WeekdaySelector

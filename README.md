@@ -142,7 +142,7 @@ assets/
 - **Notifications** — Per-action and per-routine reminder scheduling via Expo
   Notifications and notifee
 - **Drag to reorder** — Reorder folders with drag-and-drop
-- **Swipe to pin** — Swipe cards to toggle pin status
+- **Swipe cards** — Swipe a note or action right to pin it, left for archive and delete buttons
 - **Offline-first** — All data stored locally via AsyncStorage; no account or network required
 
 ## Data & Privacy

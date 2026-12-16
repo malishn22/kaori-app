@@ -28,7 +28,7 @@ import {
   PagedSections,
   PopupMenu,
   GrainOverlay,
-  SwipeablePinWrapper,
+  SwipeableCard,
 } from '@/components/ui';
 import { DELETE_COLOR, BUTTON_TEXT_ON_ACCENT, NOTE_KINDS } from '@/constants';
 
@@ -46,7 +46,11 @@ export default function FolderDetailScreen() {
     renameFolder,
     archiveFolder,
     updateNote,
+    archiveNote,
+    deleteNote,
     pinTask,
+    archiveTask,
+    deleteTask,
   } = useStore();
   const { impact, notificationWarning } = useHapticFeedback();
 
@@ -231,9 +235,11 @@ export default function FolderDetailScreen() {
           paddingTop={8}
           paddingBottom={insets.bottom + 180}
           renderCard={(note, index) => (
-            <SwipeablePinWrapper
+            <SwipeableCard
               isPinned={note.pinned}
               onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+              onArchive={() => archiveNote(note.id, true)}
+              onDelete={() => deleteNote(note.id)}
             >
               <NoteCard
                 note={note}
@@ -241,7 +247,7 @@ export default function FolderDetailScreen() {
                 index={index}
                 onPress={() => router.push(`/note/${note.id}`)}
               />
-            </SwipeablePinWrapper>
+            </SwipeableCard>
           )}
         />
 
@@ -251,9 +257,11 @@ export default function FolderDetailScreen() {
           paddingTop={8}
           paddingBottom={insets.bottom + 180}
           renderCard={(task, index) => (
-            <SwipeablePinWrapper
+            <SwipeableCard
               isPinned={task.pinned}
               onTogglePin={() => pinTask(task.id, !task.pinned)}
+              onArchive={() => archiveTask(task.id, true)}
+              onDelete={() => deleteTask(task.id)}
             >
               <TaskCard
                 task={task}
@@ -262,7 +270,7 @@ export default function FolderDetailScreen() {
                 onToggle={() => toggleTask(task.id)}
                 onPress={() => router.push(`/task/${task.id}`)}
               />
-            </SwipeablePinWrapper>
+            </SwipeableCard>
           )}
         />
       </PagedSections>

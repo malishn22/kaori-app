@@ -44,7 +44,7 @@ export { TaskCard } from './cards/TaskCard';
 export { RoutineCard } from './cards/RoutineCard';
 export { FolderCard } from './cards/FolderCard';
 export { DraggableFolderList } from './cards/DraggableFolderList';
-export { SwipeablePinWrapper } from './cards/SwipeablePinWrapper';
+export { SwipeableCard } from './cards/SwipeableCard';
 
 // pickers
 export { CalendarPicker } from './pickers/CalendarPicker';

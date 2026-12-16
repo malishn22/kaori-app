@@ -1,6 +1,7 @@
 import React from 'react';
 import { SectionList, View } from 'react-native';
 import { SectionTitle } from '../primitives/SectionTitle';
+import { closeOpenCard } from '../cards/SwipeableCard';
 
 export type CardSection<T> = {
   title: string;
@@ -44,6 +45,7 @@ export function CardList<T extends { id: string }>({
           {renderCard(item, index + (section.tiltOffset ?? 0))}
         </View>
       )}
+      onScrollBeginDrag={closeOpenCard}
       stickySectionHeadersEnabled={false}
       initialNumToRender={10}
       maxToRenderPerBatch={8}

@@ -11,13 +11,13 @@ import {
   PageHeader,
   GreetingTitle,
   EmptyState,
-  SwipeablePinWrapper,
+  SwipeableCard,
 } from '@/components/ui';
 import { TAB_BAR_BASE_HEIGHT } from '@/constants/layout';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { notes: allNotes, folders, profile, updateNote } = useStore();
+  const { notes: allNotes, folders, profile, updateNote, archiveNote, deleteNote } = useStore();
   const insets = useSafeAreaInsets();
   const notes = useMemo(() => allNotes.filter((n) => !n.archived), [allNotes]);
   const pinnedNotes = useMemo(() => notes.filter((n) => n.pinned), [notes]);
@@ -46,9 +46,11 @@ export default function HomeScreen() {
         ]}
         paddingBottom={TAB_BAR_BASE_HEIGHT + insets.bottom + 180}
         renderCard={(note, index) => (
-          <SwipeablePinWrapper
+          <SwipeableCard
             isPinned={note.pinned}
             onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+            onArchive={() => archiveNote(note.id, true)}
+            onDelete={() => deleteNote(note.id)}
           >
             <NoteCard
               note={note}
@@ -56,7 +58,7 @@ export default function HomeScreen() {
               index={index}
               onPress={() => router.push(`/note/${note.id}`)}
             />
-          </SwipeablePinWrapper>
+          </SwipeableCard>
         )}
       />
 

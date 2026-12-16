@@ -2,11 +2,11 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
-import { NoteCard, PageHeader, ThemeText, CardList, SwipeablePinWrapper } from '@/components/ui';
+import { NoteCard, PageHeader, ThemeText, CardList, SwipeableCard } from '@/components/ui';
 
 export default function NotesScreen() {
   const router = useRouter();
-  const { notes: allNotes, folders, updateNote } = useStore();
+  const { notes: allNotes, folders, updateNote, archiveNote, deleteNote } = useStore();
   const notes = useMemo(() => allNotes.filter((n) => !n.archived), [allNotes]);
   const pinnedNotes = useMemo(() => notes.filter((n) => n.pinned), [notes]);
   const unpinnedNotes = useMemo(() => notes.filter((n) => !n.pinned), [notes]);
@@ -37,9 +37,11 @@ export default function NotesScreen() {
           paddingTop={16}
           paddingBottom={60}
           renderCard={(note, index) => (
-            <SwipeablePinWrapper
+            <SwipeableCard
               isPinned={note.pinned}
               onTogglePin={() => updateNote(note.id, { pinned: !note.pinned })}
+              onArchive={() => archiveNote(note.id, true)}
+              onDelete={() => deleteNote(note.id)}
             >
               <NoteCard
                 note={note}
@@ -47,7 +49,7 @@ export default function NotesScreen() {
                 index={index}
                 onPress={() => router.push(`/note/${note.id}`)}
               />
-            </SwipeablePinWrapper>
+            </SwipeableCard>
           )}
         />
       )}

@@ -3,19 +3,12 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
-import {
-  TaskCard,
-  FAB,
-  PageHeader,
-  CardList,
-  EmptyState,
-  SwipeablePinWrapper,
-} from '@/components/ui';
+import { TaskCard, FAB, PageHeader, CardList, EmptyState, SwipeableCard } from '@/components/ui';
 import { TAB_BAR_BASE_HEIGHT } from '@/constants/layout';
 
 export default function TasksScreen() {
   const router = useRouter();
-  const { tasks: allTasks, folders, toggleTask, pinTask } = useStore();
+  const { tasks: allTasks, folders, toggleTask, pinTask, archiveTask, deleteTask } = useStore();
   const insets = useSafeAreaInsets();
   const activeTasks = useMemo(() => allTasks.filter((t) => !t.archived && !t.done), [allTasks]);
   const pinnedTasks = useMemo(() => activeTasks.filter((t) => t.pinned), [activeTasks]);
@@ -36,9 +29,11 @@ export default function TasksScreen() {
         ].filter((section) => section.data.length > 0)}
         paddingBottom={TAB_BAR_BASE_HEIGHT + insets.bottom + 180}
         renderCard={(task, index) => (
-          <SwipeablePinWrapper
+          <SwipeableCard
             isPinned={task.pinned}
             onTogglePin={() => pinTask(task.id, !task.pinned)}
+            onArchive={() => archiveTask(task.id, true)}
+            onDelete={() => deleteTask(task.id)}
           >
             <TaskCard
               task={task}
@@ -47,7 +42,7 @@ export default function TasksScreen() {
               onToggle={() => toggleTask(task.id)}
               onPress={() => router.push(`/task/${task.id}`)}
             />
-          </SwipeablePinWrapper>
+          </SwipeableCard>
         )}
       />
 
