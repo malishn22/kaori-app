@@ -60,5 +60,6 @@ export { ColorSwatchPicker } from './sheets/ColorSwatchPicker';
 // settings
 export { SettingSheet } from './settings/SettingSheet';
 export { SyncSection } from './settings/SyncSection';
+export { DictationSection } from './settings/DictationSection';
 
 export { MissingEntry } from './layout/MissingEntry';

@@ -13,6 +13,7 @@ import {
   SectionTitle,
   MenuRow,
   SyncSection,
+  DictationSection,
 } from '@/components/ui';
 import { ArrowIcon, FolderIcon } from '@/assets/icons';
 
@@ -189,6 +190,8 @@ export default function ProfileScreen() {
             gap={12}
           />
         </View>
+
+        <DictationSection />
 
         {/* Sync section */}
         <SectionTitle underlineWidth={42}>sync</SectionTitle>

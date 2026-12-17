@@ -10,7 +10,7 @@ import {
   useInlineEdit,
   useConfirmAction,
   useActiveFolders,
-  useSpeechToText,
+  useDictation,
 } from '@/hooks';
 import {
   ThemeText,
@@ -55,18 +55,7 @@ export default function NoteDetailScreen() {
     },
   });
 
-  const { isListening, isAvailable, start, stop } = useSpeechToText({
-    onTranscript: (transcript, isFinal) => editorRef.current?.updateDictation(transcript, isFinal),
-  });
-
-  function handleMic() {
-    if (isListening) {
-      stop();
-    } else {
-      editorRef.current?.beginDictation();
-      start();
-    }
-  }
+  const { isListening, handleMic } = useDictation(editorRef, editing);
 
   const confirmDelete = useConfirmAction({
     onConfirm: async () => {
@@ -180,7 +169,6 @@ export default function NoteDetailScreen() {
             onStrikethrough={() => editorRef.current?.wrapStrikethrough()}
             onMic={handleMic}
             isListening={isListening}
-            isMicAvailable={isAvailable}
           />
         }
       >

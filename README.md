@@ -21,7 +21,7 @@ A minimal, offline-first note and task manager for iOS and Android, built with E
 - **npm** or yarn
 - **Expo CLI** — `npm install -g expo-cli`
 - **iOS**: macOS + Xcode 15+ (for simulator or device builds)
-- **Android**: Android Studio + Android SDK (API 24+)
+- **Android**: Android Studio + Android SDK (API 26+)
 
 ## Setup
 

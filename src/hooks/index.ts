@@ -10,4 +10,4 @@ export { useActiveNotes } from './useActiveNotes';
 export { useActiveTasks } from './useActiveTasks';
 export { useActiveRoutines } from './useActiveRoutines';
 export { useKeyboardHeight } from './useKeyboardHeight';
-export { useSpeechToText } from './useSpeechToText';
+export { useDictation } from './useDictation';

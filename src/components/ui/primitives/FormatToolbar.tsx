@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
+import { KaoriDictation } from '@/modules/kaori-dictation';
 import { useTheme } from '@/theme';
 import {
   CircleIcon,
@@ -17,7 +18,6 @@ type Props = {
   onStrikethrough: () => void;
   onMic: () => void;
   isListening: boolean;
-  isMicAvailable: boolean;
 };
 
 export function FormatToolbar({
@@ -27,14 +27,18 @@ export function FormatToolbar({
   onStrikethrough,
   onMic,
   isListening,
-  isMicAvailable,
 }: Props) {
   const { colors } = useTheme();
   const [showUnavailable, setShowUnavailable] = useState(false);
+  const [modelDialog, setModelDialog] = useState<'offer' | 'downloading' | null>(null);
 
   function handleMicPress() {
-    if (!isMicAvailable) {
+    if (!KaoriDictation) {
       setShowUnavailable(true);
+      return;
+    }
+    if (!isListening && !KaoriDictation.isModelDownloaded()) {
+      setModelDialog(KaoriDictation.isDownloading() ? 'downloading' : 'offer');
       return;
     }
     onMic();
@@ -96,9 +100,35 @@ export function FormatToolbar({
       <ConfirmationDialog
         visible={showUnavailable}
         title="dictation unavailable"
-        subtitle="voice input needs the full Kaori app build, not Expo Go."
+        subtitle="voice input needs the full Android app."
         actions={[{ label: 'got it', onPress: () => setShowUnavailable(false) }]}
         onClose={() => setShowUnavailable(false)}
+      />
+
+      <ConfirmationDialog
+        visible={modelDialog === 'offer'}
+        title="download dictation?"
+        subtitle="english only. needed once, then it works offline. progress is in your profile."
+        actions={[
+          {
+            label: 'download (142 MB)',
+            color: 'amber',
+            onPress: () => {
+              setModelDialog(null);
+              KaoriDictation?.downloadModel();
+            },
+          },
+          { label: 'not now', onPress: () => setModelDialog(null) },
+        ]}
+        onClose={() => setModelDialog(null)}
+      />
+
+      <ConfirmationDialog
+        visible={modelDialog === 'downloading'}
+        title="still downloading"
+        subtitle="dictation works once the download is done. progress is in your profile."
+        actions={[{ label: 'got it', onPress: () => setModelDialog(null) }]}
+        onClose={() => setModelDialog(null)}
       />
     </View>
   );

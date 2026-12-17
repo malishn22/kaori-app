@@ -1,5 +1,6 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
 import { TextInput, Linking, type TextStyle } from 'react-native';
+import { applyTranscript, beginDictation, followEdit, type Dictation } from 'kaori-core';
 import { useTheme, FONT } from '@/theme';
 import { FormattedText } from './FormattedText';
 import { ConfirmationDialog } from './ConfirmationDialog';
@@ -9,7 +10,6 @@ import {
   insertNumberedAtCursor,
   wrapStrikethrough,
   toggleCheckboxLine,
-  replaceRange,
 } from '@/utils/noteFormat';
 import { getDomain } from '@/utils/links';
 
@@ -39,70 +39,57 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
 ) {
   const { colors } = useTheme();
   const selectionRef = useRef({ start: 0, end: 0 });
-  const dictationRef = useRef<{ start: number; length: number } | null>(null);
+  const dictationRef = useRef<Dictation | null>(null);
+  // Results can arrive faster than renders, so each builds on this and not on the rendered draft.
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
   const [linkAction, setLinkAction] = useState<{ url: string; label: string } | null>(null);
+
+  const changeDraft = useCallback(
+    (next: string) => {
+      if (dictationRef.current) {
+        dictationRef.current = followEdit(draftRef.current, next, dictationRef.current);
+      }
+      draftRef.current = next;
+      onDraftChange(next);
+    },
+    [onDraftChange],
+  );
 
   useImperativeHandle(
     ref,
     () => ({
       insertCheckbox: () => {
-        const { newText } = insertCheckboxAtCursor(draft, selectionRef.current.start);
-        onDraftChange(newText);
+        const { newText } = insertCheckboxAtCursor(draftRef.current, selectionRef.current.start);
+        changeDraft(newText);
       },
       insertDotted: () => {
-        const { newText } = insertDottedAtCursor(draft, selectionRef.current.start);
-        onDraftChange(newText);
+        const { newText } = insertDottedAtCursor(draftRef.current, selectionRef.current.start);
+        changeDraft(newText);
       },
       insertNumbered: () => {
-        const { newText } = insertNumberedAtCursor(draft, selectionRef.current.start);
-        onDraftChange(newText);
+        const { newText } = insertNumberedAtCursor(draftRef.current, selectionRef.current.start);
+        changeDraft(newText);
       },
       wrapStrikethrough: () => {
         const { start, end } = selectionRef.current;
-        const { newText } = wrapStrikethrough(draft, start, end);
-        onDraftChange(newText);
+        const { newText } = wrapStrikethrough(draftRef.current, start, end);
+        changeDraft(newText);
       },
       beginDictation: () => {
-        dictationRef.current = { start: selectionRef.current.start, length: 0 };
+        dictationRef.current = beginDictation(selectionRef.current.start);
       },
       updateDictation: (transcript: string, isFinal: boolean) => {
-        const anchor = dictationRef.current;
-        if (!anchor) return;
-
-        // Our own source of truth for boundary spacing — ignore whatever
-        // leading/trailing whitespace the recognizer's own transcript has.
-        const cleanTranscript = transcript.trim();
-
-        let { start } = anchor;
-        let text = draft;
-
-        // Starting a fresh utterance (nothing replaceable yet) — insert
-        // exactly one separating space if the text immediately before the
-        // cursor needs it, then treat that space as already-committed
-        // rather than part of the replaceable region.
-        if (anchor.length === 0 && cleanTranscript.length > 0) {
-          const prevChar = text[start - 1];
-          if (prevChar && !/\s/.test(prevChar)) {
-            text = text.slice(0, start) + ' ' + text.slice(start);
-            start += 1;
-          }
-        }
-
-        const { newText, newCursorPos } = replaceRange(
-          text,
-          start,
-          start + anchor.length,
-          cleanTranscript,
-        );
-
-        dictationRef.current = isFinal
-          ? { start: newCursorPos, length: 0 }
-          : { start, length: cleanTranscript.length };
-        selectionRef.current = { start: newCursorPos, end: newCursorPos };
-        onDraftChange(newText);
+        if (!dictationRef.current) return;
+        const next = applyTranscript(draftRef.current, dictationRef.current, transcript, isFinal);
+        dictationRef.current = next.dictation;
+        if (next.text === draftRef.current) return;
+        selectionRef.current = { start: next.dictation.end, end: next.dictation.end };
+        draftRef.current = next.text;
+        onDraftChange(next.text);
       },
     }),
-    [draft, onDraftChange],
+    [changeDraft, onDraftChange],
   );
 
   function handleCheckboxToggle(lineIndex: number) {
@@ -121,7 +108,7 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
           textAlignVertical: 'top',
         }}
         value={draft}
-        onChangeText={onDraftChange}
+        onChangeText={changeDraft}
         onSelectionChange={(e) => {
           selectionRef.current = e.nativeEvent.selection;
         }}

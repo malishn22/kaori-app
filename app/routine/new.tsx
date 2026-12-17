@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '@/providers/StoreProvider';
-import { useHapticFeedback, useSpeechToText } from '@/hooks';
+import { useHapticFeedback, useDictation } from '@/hooks';
 import {
   PageHeader,
   ThemeText,
@@ -41,18 +41,7 @@ export default function NewRoutineScreen() {
   const [showReminderPicker, setShowReminderPicker] = useState(false);
   const editorRef = useRef<TextContentHandle>(null);
 
-  const { isListening, isAvailable, start, stop } = useSpeechToText({
-    onTranscript: (transcript, isFinal) => editorRef.current?.updateDictation(transcript, isFinal),
-  });
-
-  function handleMic() {
-    if (isListening) {
-      stop();
-    } else {
-      editorRef.current?.beginDictation();
-      start();
-    }
-  }
+  const { isListening, handleMic } = useDictation(editorRef, true);
 
   function toggleDay(day: number) {
     setDaysOfWeek((prev) =>
@@ -82,7 +71,6 @@ export default function NewRoutineScreen() {
             onStrikethrough={() => editorRef.current?.wrapStrikethrough()}
             onMic={handleMic}
             isListening={isListening}
-            isMicAvailable={isAvailable}
           />
         }
       >

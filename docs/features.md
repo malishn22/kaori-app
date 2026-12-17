@@ -105,6 +105,22 @@ OS reschedules the next occurrence itself.
   saved time. Routines reuse the same picker for `reminderTime`, discarding
   the date component.
 
+## Dictation
+
+The mic in the editor toolbar types what you say into the draft, while you speak. Android only.
+
+- **Engine:** Moonshine's small English streaming model, on the phone itself, so it works offline and no
+  audio leaves the phone. The native side is [modules/kaori-dictation](../modules/kaori-dictation/).
+- **The model** is a one-time 142 MB download from Moonshine's server, offered at the first mic tap. Its
+  progress, and removing it, are on the profile page
+  ([DictationSection](../src/components/ui/settings/DictationSection.tsx)).
+- **Memory:** the model takes about 600 MB, so it is loaded only while dictating.
+- **Stopping:** by the mic button, after 30 seconds without new words, and when the edit ends, the screen
+  closes or the app goes to the background
+  ([useDictation](../src/hooks/useDictation.ts)).
+- **Where words go:** `dictation.ts` in kaori-core, tested there. Typing while dictating is kept, and a
+  sentence that goes on after a pause loses the capital the model gives every phrase.
+
 ## Sync
 
 Keeps the phone and the computers in step through [kaori-server](https://github.com/malishn22/kaori-server)
