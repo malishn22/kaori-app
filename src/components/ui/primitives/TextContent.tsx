@@ -1,6 +1,14 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
-import { TextInput, Linking, type TextStyle } from 'react-native';
-import { applyTranscript, beginDictation, followEdit, type Dictation } from 'kaori-core';
+import { Text, TextInput, Linking, type TextStyle } from 'react-native';
+import {
+  applyTranscript,
+  beginDictation,
+  followEdit,
+  moveCursor,
+  previewRanges,
+  type Dictation,
+  type TextRange,
+} from 'kaori-core';
 import { useTheme, FONT } from '@/theme';
 import { FormattedText } from './FormattedText';
 import { ConfirmationDialog } from './ConfirmationDialog';
@@ -20,6 +28,7 @@ export type TextContentHandle = {
   wrapStrikethrough: () => void;
   beginDictation: () => void;
   updateDictation: (transcript: string, isFinal: boolean) => void;
+  endDictation: () => void;
 };
 
 type Props = {
@@ -40,20 +49,29 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
   const { colors } = useTheme();
   const selectionRef = useRef({ start: 0, end: 0 });
   const dictationRef = useRef<Dictation | null>(null);
+  // Where the text field will report the cursor after words are put in. Any other report is the user.
+  const expectedCursorsRef = useRef<number[]>([]);
+  const [preview, setPreview] = useState<TextRange[]>([]);
   // Results can arrive faster than renders, so each builds on this and not on the rendered draft.
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const [linkAction, setLinkAction] = useState<{ url: string; label: string } | null>(null);
 
+  const setDictation = useCallback((next: Dictation | null) => {
+    dictationRef.current = next;
+    const ranges = next ? previewRanges(next) : [];
+    setPreview((shown) => (shown.length === 0 && ranges.length === 0 ? shown : ranges));
+  }, []);
+
   const changeDraft = useCallback(
     (next: string) => {
       if (dictationRef.current) {
-        dictationRef.current = followEdit(draftRef.current, next, dictationRef.current);
+        setDictation(followEdit(draftRef.current, next, dictationRef.current));
       }
       draftRef.current = next;
       onDraftChange(next);
     },
-    [onDraftChange],
+    [onDraftChange, setDictation],
   );
 
   useImperativeHandle(
@@ -77,19 +95,25 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
         changeDraft(newText);
       },
       beginDictation: () => {
-        dictationRef.current = beginDictation(selectionRef.current.start);
+        expectedCursorsRef.current = [];
+        setDictation(beginDictation(selectionRef.current.start));
       },
       updateDictation: (transcript: string, isFinal: boolean) => {
         if (!dictationRef.current) return;
         const next = applyTranscript(draftRef.current, dictationRef.current, transcript, isFinal);
-        dictationRef.current = next.dictation;
+        setDictation(next.dictation);
         if (next.text === draftRef.current) return;
-        selectionRef.current = { start: next.dictation.end, end: next.dictation.end };
+        // The field keeps the cursor the same distance from the end of the text.
+        const added = next.text.length - draftRef.current.length;
+        const cursor = Math.max(0, selectionRef.current.end + added);
+        selectionRef.current = { start: cursor, end: cursor };
+        if (added !== 0) expectedCursorsRef.current.push(cursor);
         draftRef.current = next.text;
         onDraftChange(next.text);
       },
+      endDictation: () => setDictation(null),
     }),
-    [changeDraft, onDraftChange],
+    [changeDraft, onDraftChange, setDictation],
   );
 
   function handleCheckboxToggle(lineIndex: number) {
@@ -107,10 +131,21 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
           letterSpacing: 0.1,
           textAlignVertical: 'top',
         }}
-        value={draft}
+        // Only children can be styled, and a text field takes either them or a value.
+        value={preview.length > 0 ? undefined : draft}
         onChangeText={changeDraft}
         onSelectionChange={(e) => {
-          selectionRef.current = e.nativeEvent.selection;
+          const { selection } = e.nativeEvent;
+          const expected = expectedCursorsRef.current.indexOf(selection.end);
+          if (expected >= 0) {
+            expectedCursorsRef.current.splice(0, expected + 1);
+          } else {
+            selectionRef.current = selection;
+            expectedCursorsRef.current = [];
+            if (dictationRef.current) {
+              setDictation(moveCursor(draftRef.current, dictationRef.current, selection.end));
+            }
+          }
         }}
         placeholder={placeholder}
         placeholderTextColor={colors.ink4}
@@ -118,7 +153,9 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
         autoFocus
         selectionColor={colors.amber}
         cursorColor={colors.amber}
-      />
+      >
+        {preview.length > 0 ? <PreviewText text={draft} preview={preview} /> : null}
+      </TextInput>
     );
   }
 
@@ -154,3 +191,21 @@ export const TextContent = forwardRef<TextContentHandle, Props>(function TextCon
     </>
   );
 });
+
+/** The draft, with what is still being heard in a fainter colour. */
+function PreviewText({ text, preview }: { text: string; preview: TextRange[] }) {
+  const { colors } = useTheme();
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (const { start, end } of preview) {
+    parts.push(
+      text.slice(at, start),
+      <Text key={start} style={{ color: colors.ink3 }}>
+        {text.slice(start, end)}
+      </Text>,
+    );
+    at = end;
+  }
+  parts.push(text.slice(at));
+  return <Text>{parts}</Text>;
+}

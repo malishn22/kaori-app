@@ -46,9 +46,11 @@ export function useDictation(editorRef: RefObject<TextContentHandle | null>, edi
     return () => {
       if (idRef.current === null) return;
       KaoriDictation?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the editor there is now, if any
+      editorRef.current?.endDictation();
       finish();
     };
-  }, [editing, finish]);
+  }, [editorRef, editing, finish]);
 
   async function start() {
     if (!KaoriDictation) return;
